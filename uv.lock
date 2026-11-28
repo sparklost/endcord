@@ -1,6 +1,11 @@
 version = 1
 revision = 5
 requires-python = ">=3.12"
+resolution-markers = [
+    "python_full_version >= '3.15' and sys_platform == 'win32'",
+    "python_full_version < '3.15' and sys_platform == 'win32'",
+    "sys_platform != 'win32'",
+]
 
 [[package]]
 name = "altgraph"
@@ -254,7 +259,8 @@ dependencies = [
     { name = "soundcard" },
     { name = "soundfile" },
     { name = "websocket-client" },
-    { name = "windows-curses", marker = "sys_platform == 'win32'" },
+    { name = "windows-curses", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15' and sys_platform == 'win32'" },
+    { name = "windows-curses", version = "2.4.3b1", source = { git = "https://github.com/zephyrproject-rtos/windows-curses?rev=refs%2Fpull%2F88%2Fhead#fa0b69c2087b5c1dab362d1eaa9b8e495c296185" }, marker = "python_full_version >= '3.15' and sys_platform == 'win32'" },
     { name = "windows-toasts", marker = "sys_platform == 'win32'" },
 ]
 
@@ -287,7 +293,8 @@ requires-dist = [
     { name = "soundcard", specifier = ">=0.4.6" },
     { name = "soundfile", specifier = ">=0.14.0" },
     { name = "websocket-client", specifier = ">=1.9.2" },
-    { name = "windows-curses", marker = "sys_platform == 'win32'", specifier = ">=2.4.2" },
+    { name = "windows-curses", marker = "python_full_version < '3.15' and sys_platform == 'win32'", specifier = ">=2.4.2" },
+    { name = "windows-curses", marker = "python_full_version >= '3.15' and sys_platform == 'win32'", git = "https://github.com/zephyrproject-rtos/windows-curses?rev=refs%2Fpull%2F88%2Fhead" },
     { name = "windows-toasts", marker = "sys_platform == 'win32'", specifier = ">=1.4.0" },
 ]
 
@@ -798,6 +805,9 @@ wheels = [
 name = "windows-curses"
 version = "2.4.2"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.15' and sys_platform == 'win32'",
+]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2e/9c/b2a3706c8edadae8ae88b327ba072d6056ad1b492f9996214cff027e9f01/windows_curses-2.4.2-cp312-cp312-win32.whl", hash = "sha256:7ec4629685add716d494e8fbdd0b83485de726e9deeda57d30e742c77a32a156", size = 71547, upload-time = "2026-03-31T12:44:37.797Z" },
     { url = "https://files.pythonhosted.org/packages/8b/ee/8c5da36191524856fb2c675f8cae99211ccf77bcd4e4a9010477e08000ac/windows_curses-2.4.2-cp312-cp312-win_amd64.whl", hash = "sha256:df782859176f9e8142618e4966d6cee7a53a8b1c819faeb6e606a60fa4f8972a", size = 82282, upload-time = "2026-03-31T12:44:39.106Z" },
@@ -805,6 +815,14 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/47/e8/38fd0fef95271280a77a4f3b65e0961d3c39716388b39c08b3040bfb4f2c/windows_curses-2.4.2-cp313-cp313-win_amd64.whl", hash = "sha256:1bf3d0c902374b6c430a954adcb686a5ecd7a31fc4195d31136385b5c1bea925", size = 82200, upload-time = "2026-03-31T12:44:41.503Z" },
     { url = "https://files.pythonhosted.org/packages/d2/22/f90c7d1d83464eb63345802f33e8de41bd732521d9a60a69ad985c8faa90/windows_curses-2.4.2-cp314-cp314-win32.whl", hash = "sha256:a970bf067b3126251423b4da051ef8c1c77acf6294ec96a7d6de7f6b9e5c27a0", size = 77028, upload-time = "2026-03-31T12:44:42.611Z" },
     { url = "https://files.pythonhosted.org/packages/6f/6a/1f8754de746474a049a841e139b443b250a96908d6913ccf2db9a4303584/windows_curses-2.4.2-cp314-cp314-win_amd64.whl", hash = "sha256:6c22cb0310500dfbfe54c76354e37070e300d5473596d48ac4f9c65b2d578b6f", size = 86361, upload-time = "2026-03-31T12:44:43.893Z" },
+]
+
+[[package]]
+name = "windows-curses"
+version = "2.4.3b1"
+source = { git = "https://github.com/zephyrproject-rtos/windows-curses?rev=refs%2Fpull%2F88%2Fhead#fa0b69c2087b5c1dab362d1eaa9b8e495c296185" }
+resolution-markers = [
+    "python_full_version >= '3.15' and sys_platform == 'win32'",
 ]
 
 [[package]]

@@ -204,7 +204,7 @@ Finally nuitka will bundle this custom built Python version in the resulting bin
 Built endcord binary will be few MB smaller and run a little faster.  
 
 ### Free-threaded Python
-Endcord does work with free-threaded python (3.14 only), and it significantly improves media player performance with large video resolutions, by allowing decoding, video and sound playing to be run in separate CPU threads, completely removing crackling sound when playing on high "terminal resolution".  
+Endcord does work with free-threaded python, and it significantly improves media player performance with large video resolutions, by allowing decoding, video and sound playing to be run in separate CPU threads, completely removing crackling sound when playing on high "terminal resolution".  
 This comes at the cost of much larger binary, increased CPU and RAM usage.  
 Currently nuitka [doesn't support free-threaded mode](<https://github.com/Nuitka/Nuitka/issues/3062>) yet. Pyinstaller (without `--nuitka` flag) does build it successfully.  
 To make it use freethreaded python run `python build.py` (not `uv`!) with `--freethreaded` argument.  

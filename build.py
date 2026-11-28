@@ -146,12 +146,12 @@ def supports_color():
 
 build_config = load_build_config()
 
-PYTHON_MAJOR = int(build_config.get("python_max", "3.14.6").split(".")[0])
-PYTHON_MAX_MINOR = int(build_config.get("python_max", "3.14.6").split(".")[1])
-PYTHON_PATCH = int(build_config.get("python_max", "3.14.6").split(".")[2])
-PYTHON_FREETHREADED = int(build_config.get("python_freethreaded", "3.14").split(".")[1])
-PYTHON_LAST_SAFE = int(build_config.get("python_last_safe", "3.13").split(".")[1])
-CURSES_TAG = build_config.get("curses_tag", "v6_6_20260627")
+PYTHON_MAJOR = int(build_config.get("python_max", "3.15.2").split(".")[0])
+PYTHON_MAX_MINOR = int(build_config.get("python_max", "3.15.2").split(".")[1])
+PYTHON_PATCH = int(build_config.get("python_max", "3.15.2").split(".")[2])
+PYTHON_FREETHREADED = int(build_config.get("python_freethreaded", "3.14.10").split(".")[1])
+PYTHON_LAST_SAFE = int(build_config.get("python_last_safe", "3.14.10").split(".")[1])
+CURSES_TAG = build_config.get("curses_tag", "v6_6_20261114")
 WINDOWED_DEPS = load_build_config().get("windowed_deps", [])
 GVSBUILD_RELEASE = load_build_config().get("gvsbuild_release", "2026.10.0")
 GVSBUILD_RELEASE_OLD = load_build_config().get("gvsbuild_release_old", "2026.8.0")
@@ -674,6 +674,38 @@ def patch_pystray():
         iprint(f"Patched file: {path}")
     else:
         iprint(f"Nothing to patch in file {path}")
+
+
+def patch_pygobject():
+    """
+    Search for gi/_enum.py in .venv and defer `from . import _gi` to avoid a circular import in nuitka binary.
+    Temoraty fix for https://github.com/Nuitka/Nuitka/issues/4198
+    """
+    fprint("Patching pygobject")
+    if not os.path.exists(".venv"):
+        return
+    path = find_file_in_venv("gi", "_enum.py", recurse=False)
+    if not path:
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    if "__module__ = _gi.__name__" not in content and "from . import _gi" not in content:
+        return
+    new_content = re.sub(r"\nfrom \. import _gi\s*\n+", "\n\n\n", content, count=1)
+    new_content = new_content.replace("__module__ = _gi.__name__", '__module__ = "gi._gi"')
+    new_content = re.sub(
+        r'(if "__gtype__" not in enum_class\.__dict__:\n)([ \t]+)type_name =',
+        r"\1\2from . import _gi\n\2type_name =",
+        new_content, count=1,
+    )
+    new_content = re.sub(
+        r'(if "__gtype__" not in flags_class\.__dict__:\n)([ \t]+)type_name =',
+        r"\1\2from . import _gi\n\2type_name =",
+        new_content, count=1,
+    )
+    if new_content != content:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new_content)
 
 
 def compress_emoji():
@@ -1233,6 +1265,7 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
         package_data += ["soundcard"]
     if windowed:
         options += ["--gi-version=Gtk=3.0", "--gi-version=Gdk=3.0"]
+        patch_pygobject()
 
     # platform-specific
     if sys.platform == "linux":

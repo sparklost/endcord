@@ -68,7 +68,7 @@ This mostly happens with `Ctrl+Arrow` and `Alt+Arrow` combinations, on some non-
 As a last resort try setting `fallback_keybinding_parser = True` in config.
 
 ## Running from source
-1. Install [Python](https://www.python.org/downloads/) 3.14
+1. Install [Python](https://www.python.org/downloads/) 3.15
 2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) (optional)
 3. Download endcord source code, extract the zip, open terminal in that folder
 4. Enable gui mode (optional): `python build.py --toggle windowed`

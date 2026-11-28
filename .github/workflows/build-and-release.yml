@@ -36,7 +36,7 @@ env:
   LINUX_USE_NUITKA: "true"
   LINUX_USE_CLANG: "true"
   # Windows
-  WIN_PYTHON_VERSION: "3.14"   # missing wheels for windows-curses
+  WIN_PYTHON_VERSION: "3.15"
   WIN_CLANG_VERSION: "21.1.8"
   WIN_USE_NUITKA: "true"
   WIN_USE_CLANG: "false"   # https://github.com/Nuitka/Nuitka/issues/3621
@@ -215,6 +215,26 @@ jobs:
         if: env.WIN_USE_CLANG == 'true'
         with:
           version: ${{ env.WIN_CLANG_VERSION }}
+
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build windows-curses wheel
+        shell: bash
+        run: |
+          git clone https://github.com/zephyrproject-rtos/windows-curses
+          cd windows-curses
+          git fetch origin pull/88/head:pr88
+          git checkout pr88
+          git submodule update --init --recursive
+          (cd PDCurses/wincon && nmake -f Makefile.vc WIDE=y UTF8=y)
+          uv build --wheel -o "$GITHUB_WORKSPACE/wheels"
+          cd ..
+          wheel=$(ls wheels/windows_curses-*.whl)
+          python - "$wheel" <<'EOF'
+          import re, sys
+          text = open("pyproject.toml", encoding="utf-8").read()
+          text = re.sub(r'git = "[^"]*", rev = "[^"]*"', f'path = "{sys.argv[1]}"', text)
+          open("pyproject.toml", "w", encoding="utf-8").write(text)
+          EOF
 
       - name: Run build script [FULL]
         shell: bash
