@@ -681,6 +681,8 @@ def patch_pygobject():
     Search for gi/_enum.py in .venv and defer `from . import _gi` to avoid a circular import in nuitka binary.
     Temoraty fix for https://github.com/Nuitka/Nuitka/issues/4198
     """
+    if sys.platform == "win32":
+        return
     fprint("Patching pygobject")
     if not os.path.exists(".venv"):
         return
@@ -1281,7 +1283,10 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
                 "--include-data-dir=.gtk/lib=gtk/lib",
                 "--include-raw-dir=.gtk/bin=gtk/bin",
             ]
-            options += ["--windows-console-mode=disable"]
+            options += [
+                "--windows-console-mode=disable",
+                "--no-deployment-flag=gi-runtime-namespaces",
+            ]
         hidden_imports += [
             "winrt.windows.foundation",
             "winrt.windows.ui.notifications",

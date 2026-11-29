@@ -1,7 +1,6 @@
-Fix endcord-gui on windows
 New project name ???
 Move website to projectname.github.io
-Add nightly builds?
+Add nightly builds
 
 CORE EASY:
 Add inbox
