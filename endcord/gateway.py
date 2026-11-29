@@ -907,7 +907,7 @@ class Gateway():
                     ready_time_mid = time.monotonic()
                     # unread messages and pings
                     last_ids = {msg["channel_id"]: msg["message_id"] for msg in reversed(last_messages)}
-                    for channel in data.get("read_state", {}).get("read_state", []):
+                    for channel in data.get("read_state", {}).get("entries", []):
                         # last_message_id in unread_state is actually last_ACKED_message_id
                         if "last_message_id" not in channel or "mention_count" not in channel:
                             continue
