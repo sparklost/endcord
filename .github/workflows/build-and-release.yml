@@ -266,9 +266,8 @@ jobs:
         run: |
           version=${GITHUB_REF#refs/tags/}
           version=${version#refs/heads/}
-          extra="README.md LICENSE com.sparklost.endcord.desktop endcord.svg docs/*.md"
+          extra="README.md LICENSE  docs/*.md"
           cd dist && mkdir -p docs && cp ../README.md ../LICENSE . && cp ../docs/*.md docs/
-          cp ../tools/com.sparklost.endcord.desktop ../tools/icons/endcord.svg .
           7z a "endcord-$version-windows.zip" endcord.exe $extra
           7z a "endcord-lite-$version-windows.zip" endcord-lite.exe $extra
           7z a "endcord-gui-$version-windows.zip" endcord-gui.exe $extra

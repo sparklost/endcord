@@ -1809,10 +1809,12 @@ class TUI():
                     # if this is dm, set color for status sign
                     if 300 <= code < 399 and second_digit in (0, 2, 3, 4, 5) and 2 <= first_digit <= 4:
                         # status character is always at position 4 (set in formatter)
-                        if selected and many_colors:
-                            self.win_tree.chgat(y, 4, 1, curses.color_pair(first_digit + 5000-2))
-                        elif second_digit in (4, 5) and many_colors:
-                            self.win_tree.chgat(y, 4, 1, curses.color_pair(first_digit + 5000+1))
+                        if selected:
+                            if many_colors:
+                                self.win_tree.chgat(y, 4, 1, curses.color_pair(first_digit + 5000-2))
+                        elif second_digit in (4, 5):
+                            if many_colors:
+                                self.win_tree.chgat(y, 4, 1, curses.color_pair(first_digit + 5000+1))
                         else:
                             self.win_tree.chgat(y, 4, 1, curses.color_pair(first_digit + 16))
                 y += 1

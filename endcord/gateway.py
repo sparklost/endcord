@@ -66,13 +66,6 @@ def reset_inflator():
     inflator = zlib.decompressobj()   # noqa
 
 
-def double_get(data, key1, key2, default=None):
-    """Get value from 2 nested dicts"""
-    if key1 in data:
-        return data[key1].get(key2, default)
-    return default
-
-
 def extract_activities(raw_activities):
     """Extract custom status and activities from member activity object"""
     custom_status = None
@@ -913,29 +906,28 @@ class Gateway():
                     time_log_string += f"    DMs - {round((time.monotonic() - ready_time_mid) * 1000, 3)} ms\n"
                     ready_time_mid = time.monotonic()
                     # unread messages and pings
-                    for channel in double_get(data, "read_state", "entries", default=[]):
+                    last_ids = {msg["channel_id"]: msg["message_id"] for msg in reversed(last_messages)}
+                    for channel in data.get("read_state", {}).get("read_state", []):
                         # last_message_id in unread_state is actually last_ACKED_message_id
-                        if "last_message_id" in channel and "mention_count" in channel:
-                            channel_id = channel["id"]
-                            last_acked = channel["last_message_id"]
-                            for last_message in last_messages:
-                                if last_message["channel_id"] == channel_id:
-                                    last_message_id = last_message["message_id"]
-                                    break
-                            else:
-                                continue
-                            unseen_channel = {
-                                "last_message_id": last_message_id,
-                                "last_acked_message_id": last_acked or 0,   # dont allow it to be None
-                                "mentions": ["True"] * channel["mention_count"] if channel["mention_count"] else [],   # message_id is unknown
-                            }
-                            if not last_message_id or int(unseen_channel["last_acked_message_id"]) < int(last_message_id):
-                                unseen_channel["last_acked_unreads_line"] = unseen_channel["last_acked_message_id"]
-                            self.read_state[channel_id] = unseen_channel
+                        if "last_message_id" not in channel or "mention_count" not in channel:
+                            continue
+                        channel_id = channel["id"]
+                        if channel_id not in last_ids:
+                            continue
+                        last_message_id = last_ids[channel_id]
+                        last_acked = channel["last_message_id"] or 0   # dont allow it to be None
+                        unseen_channel = {
+                            "last_message_id": last_message_id,
+                            "last_acked_message_id": last_acked,
+                            "mentions": ["True"] * (channel["mention_count"] or 0),   # message_id is unknown
+                        }
+                        if not last_message_id or int(last_acked) < int(last_message_id):
+                            unseen_channel["last_acked_unreads_line"] = last_acked
+                        self.read_state[channel_id] = unseen_channel
                     time_log_string += f"    read state ({len(self.read_state)} channels) - {round((time.monotonic() - ready_time_mid) * 1000, 3)} ms\n"
                     ready_time_mid = time.monotonic()
                     # guild and dm settings
-                    for guild in double_get(data, "user_guild_settings", "entries", default=[]):
+                    for guild in data.get("user_guild_settings", {}).get("entries", []):
                         if guild["guild_id"]:
                             # find this guild in self.guilds
                             for guild_num, guild_g in enumerate(self.guilds):
