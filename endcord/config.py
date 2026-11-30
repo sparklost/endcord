@@ -105,12 +105,18 @@ def merge_configs(custom_config_path, theme_path):
         custom_config_path = default_config_path
     elif not os.path.exists(os.path.expanduser(custom_config_path)):
         gen_config = True
-    config = load_config(custom_config_path, defaults.settings)
+    try:
+        config = load_config(custom_config_path, defaults.settings)
+    except Exception as e:
+        return None, None, f"Error parsing config: {e}"
     config["config_path"] = custom_config_path
     if not theme_path and config["theme"]:
         theme_path = os.path.expanduser(config["theme"])
     saved_themes = get_themes()
-    theme = load_config(custom_config_path, defaults.theme, section="theme", gen_config=gen_config)
+    try:
+        theme = load_config(custom_config_path, defaults.theme, section="theme", gen_config=gen_config)
+    except Exception as e:
+        return None, None, f"Error parsing config: {e}"
     theme["theme_path"] = None
     if theme_path:
         # if path is only file name without extension
@@ -123,7 +129,10 @@ def merge_configs(custom_config_path, theme_path):
                 error = f'Theme "{theme_path}" not found in themes directory.'
         if not error:
             theme_path = os.path.expanduser(theme_path)
-            theme = load_config(theme_path, theme, section="theme")
+            try:
+                theme = load_config(theme_path, theme, section="theme")
+            except Exception as e:
+                return None, None, f"Error parsing config: {e}"
             theme["theme_path"] = theme_path
     config.update(theme)
     return config, gen_config, error
