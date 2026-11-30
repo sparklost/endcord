@@ -37,6 +37,7 @@ uses_gtkcurses = hasattr(curses, "GTKCURSES")
 bordered = True
 border_corners = "╭╰╮╯"
 
+ENABLE_EXTENSIONS = True
 HOST = "discord.com"
 PART_HINT = "Enter to confirm, Esc to go back."
 FULL_HINT = PART_HINT[:-1] + ", Up/Down to select."
@@ -390,7 +391,9 @@ def load_extensions(host):
 
 def init_auth(config, host=None):
     """Initialize discord authentication API class"""
-    auth = load_extensions(host)
+    auth = None
+    if config["extensions"] and ENABLE_EXTENSIONS:
+        auth = load_extensions(host)
     if not auth:
         from endcord import auth
     from endcord import client_properties

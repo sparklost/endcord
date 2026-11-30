@@ -823,22 +823,22 @@ def toggle_windowed(check_only=False):
 
 def enable_extensions(enable=True, check_only=False, silent=False):
     """"Enable/disable extensions support in the code"""
-    path = "./endcord/app.py"
-    with open(path, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-    changed = False
-    for num, line in enumerate(lines):
-        if line.startswith("ENABLE_EXTENSIONS = "):
-            if "True" in line and enable:
+    for path in ("./endcord/app.py", "./endcord/profile_nanager.py"):
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        changed = False
+        for num, line in enumerate(lines):
+            if line.startswith("ENABLE_EXTENSIONS = "):
+                if "True" in line and enable:
+                    break
+                elif "False" in line and not enable:
+                    break
+                lines[num] = f"ENABLE_EXTENSIONS = {bool(enable)}\n"
+                changed = True
                 break
-            elif "False" in line and not enable:
-                break
-            lines[num] = f"ENABLE_EXTENSIONS = {bool(enable)}\n"
-            changed = True
-            break
-    if changed and not check_only:
-        with open(path, "w", encoding="utf-8") as f:
-            f.writelines(lines)
+        if changed and not check_only:
+            with open(path, "w", encoding="utf-8") as f:
+                f.writelines(lines)
     if not check_only and not silent:
         fprint(f"Extensions are {"enabled" if enable else "disabled"}!")
 
