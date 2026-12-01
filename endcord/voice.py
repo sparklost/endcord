@@ -39,6 +39,8 @@ BASE_INPUT_GAIN = 1
 BASE_OUTPUT_GAIN = 2.0
 VOICE_FLAGS = 2   # ALLOW_VOICE_RECORDING
 UDP_TIMEOUT = 10
+RECONNECT_ATTEMPTS = 5
+RECONNECT_DELAY = 2
 OPUS_SILENCE = bytes([0xF8, 0xFF, 0xFE])
 SILENCE_BUFFER = 5
 MAX_SILENCE = 10
@@ -186,6 +188,7 @@ class Gateway():
         self.heartbeat_received = True
         self.sequence = 1
         self.resumable = False
+        self.reconnect_lock = threading.Lock()
         self.call_handler = None
         self.call_handler_thread = None
         self.call_buffer = []
@@ -350,6 +353,46 @@ class Gateway():
         self.identify()
 
 
+    def reconnect(self, ws):
+        """Try to resume voice session on a new websocket, disconnect if not possible"""
+        with self.reconnect_lock:
+            if ws is not self.ws or not self.run:   # handled by other thread
+                return
+            if not self.resumable:
+                self.disconnect()
+                return
+            self.state = 1
+            logger.warning("Voice gateway connection lost, trying to resume")
+            for _ in range(RECONNECT_ATTEMPTS):
+                try:
+                    ws.close(timeout=0)
+                except Exception:
+                    pass
+                time.sleep(RECONNECT_DELAY)
+                if not self.run:
+                    return
+                try:
+                    self.connect_ws()
+                    self.heartbeat_interval = int(json.loads(self.ws.recv())["d"]["heartbeat_interval"])
+                    self.ws.send(json.dumps({
+                        "op": 7,
+                        "d": {
+                            "server_id": self.guild_id,
+                            "session_id": self.voice_gateway_data["session_id"],
+                            "token": self.voice_gateway_data["token"],
+                            "seq_ack": self.sequence,
+                        },
+                    }))
+                except Exception:
+                    continue
+                self.receiver_thread = threading.Thread(target=self.receiver, daemon=True)
+                self.receiver_thread.start()
+                self.heartbeat_thread = threading.Thread(target=self.send_heartbeat, daemon=True)
+                self.heartbeat_thread.start()
+                return
+            self.disconnect()
+
+
     def send_binary(self, opcode, payload):
         """Send a binary websocket message to the gateway"""
         logger.debug(f"BINARY SEND: op: {opcode}, data: {payload}")
@@ -357,7 +400,7 @@ class Gateway():
         try:
             self.ws.send_binary(struct.pack(">B", opcode) + payload)
         except websocket._exceptions.WebSocketException:
-            self.disconnect()
+            self.ws.close(timeout=0)
 
 
     def send(self, request):
@@ -367,15 +410,16 @@ class Gateway():
         try:
             self.ws.send(json.dumps(request))
         except websocket._exceptions.WebSocketException:
-            self.disconnect()
+            self.ws.close(timeout=0)
 
 
     def receiver(self):
         """Receive and handle all traffic from gateway, should be run in a thread"""
         logger.debug("Receiver started")
-        while self.run:
+        ws = self.ws
+        while self.run and ws is self.ws:
             try:
-                ws_opcode, data = self.ws.recv_data()
+                ws_opcode, data = ws.recv_data()
             except (
                 ConnectionResetError,
                 websocket._exceptions.WebSocketConnectionClosedException,
@@ -387,6 +431,8 @@ class Gateway():
                     break
                 code = struct.unpack("!H", data[0:2])[0]
                 reason = data[2:].decode("utf-8", "replace")
+                if code in (4006, 4009, 4014, 4022):   # session invalid or call ended, cannot resume
+                    self.resumable = False
                 if code in (4022, 4014):   # call terminated, disconnected
                     break
                 logger.warning(f"Gateway error code: {code}, reason: {reason}")
@@ -448,8 +494,13 @@ class Gateway():
                 self.secret_key = data["secret_key"]
                 self.dave_protocol_version = data.get("dave_protocol_version", 0)
                 self.state = 2
+                self.resumable = True
                 self.send_speaking()
                 self.start_call_handler()
+
+            elif opcode == 9:   # RESUMED
+                self.state = 2
+                logger.info("Voice gateway session resumed")
 
             elif opcode == 14:   # SESSION UPDATE
                 data = response["d"]
@@ -564,16 +615,17 @@ class Gateway():
                     self.send_dave_ready_for_transition(transition_id)
 
         logger.debug("Receiver stopped")
-        self.disconnect()
+        self.reconnect(ws)
 
 
     def send_heartbeat(self):
         """Send heartbeat to voice gateway, will stop if response is not received, should be run in a thread"""
         logger.debug(f"Heartbeater started, interval={self.heartbeat_interval/1000} s")
         self.heartbeat_received = True
+        ws = self.ws
         # wait for ready event for some time
         sleep_time = 0
-        while self.state < 2 and self.run:
+        while self.state < 2 and self.run and ws is self.ws:
             if sleep_time >= self.heartbeat_interval / 100:
                 logger.error("Voice gateway setup timeout. Stopping connection.")
                 break
@@ -581,7 +633,7 @@ class Gateway():
             sleep_time += 5
         heartbeat_interval_rand = self.heartbeat_interval * (0.8 - 0.6 * random.random()) / 1000
         heartbeat_sent_time = time.monotonic()
-        while self.run:
+        while self.run and ws is self.ws:
             if time.monotonic() - heartbeat_sent_time >= heartbeat_interval_rand:
                 self.send({
                     "op": 3,
@@ -602,7 +654,7 @@ class Gateway():
             time.sleep(0.5)
 
         logger.debug("Heartbeater stopped")
-        self.disconnect()
+        self.reconnect(ws)
 
 
     def identify(self):
@@ -1060,6 +1112,8 @@ class CallHandler:
             # receive
             try:
                 data = self.udp.recv(4096)
+            except socket.timeout:   # network may be down, gateway will reconnect or stop this
+                continue
             except OSError as e:
                 logger.warning(f"UDP socket closed or error: {e}")
                 break
@@ -1256,7 +1310,7 @@ class CallHandler:
             # send
             try:
                 self.udp.send(payload)
-            except BlockingIOError:
+            except (BlockingIOError, OSError):   # network may be down, gateway will reconnect or stop this
                 pass
             except Exception:
                 break
