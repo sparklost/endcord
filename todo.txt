@@ -6,7 +6,6 @@ CORE EASY:
 Add inbox
 Add scheduled messages
 Add reminders
-Add selectable window screen recording on x11
 Add system sound recording option to voice call
 Add stream calls (mix mic and system with toggles)
 

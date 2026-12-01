@@ -32,6 +32,9 @@ Python was chosen because it enables rapid development.
 Additionally if built with nuitka, custom Python is compiled from source (preferably with clang) with custom compiler flags for performance.
 Full list of optimizations made for endcord can be found [here](../.github/CONTRIBUTING.md#list-of-optimizations).
 
+### Recommended fonts
+[Source Code Pro](https://fonts.google.com/specimen/Source+Code+Pro) - It has the best alignment of UI lines, arrows and other symbols.
+
 ### Running multiple endcord instances
 To run multiple endcord instances at the same time, while keeping them completely separated, run endcord with `ENDCORD_APP_NAME` environment variable set to something else. This will change "endcord" everywhere: in config and cache paths, notifications, keyring...
 

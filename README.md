@@ -32,7 +32,7 @@ Any third party endcord forks may add features that can lead to account ban, cau
 - Voice calls
     - Audio noise suppression with RNNoise
     - View video throug mpv
-    - Stream video from any source (camera, usb, screen share)
+    - Stream video from any source (camera, usb, screen/window share)
     - Set volues per-user or mute them
     - Customizable video properties
     - Global push-to-talk (Linux X11/Wayland and Windows)

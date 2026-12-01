@@ -788,10 +788,11 @@ class Gateway():
                 ws_opcode, data = self.ws.recv_data()
             except (
                 ConnectionResetError,
-                websocket._exceptions.WebSocketConnectionClosedException,
+                websocket._exceptions.Any,
                 OSError,
-            ):
+            ) as e:
                 self.resumable = True
+                logger.warn(f"Gateway receiver error: {e}")
                 break
             if ws_opcode == 8 and len(data) >= 2:
                 if not data:

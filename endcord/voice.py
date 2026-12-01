@@ -2473,6 +2473,24 @@ video_sources_cache = []
 video_sources_query_time = 0
 
 
+def get_x11_windows():
+    """Get list of (id, title) for windows on x11"""
+    windows = []
+    try:
+        client_list = subprocess.run(["xprop", "-root", "_NET_CLIENT_LIST"], capture_output=True, text=True, timeout=1, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return windows
+    for window_id in re.findall(r"0x[0-9a-fA-F]+", client_list):
+        try:
+            info = subprocess.run(["xprop", "-id", window_id, "_NET_WM_NAME", "WM_NAME"], capture_output=True, text=True, timeout=1, check=True).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        match = re.search(r'= "(.*)"', info)
+        if match and match.group(1):
+            windows.append((window_id, match.group(1)))
+    return windows
+
+
 def get_video_sources(fps=30, height=720, delay=1):
     """Get list of available video sources ready for PyAV"""
     global video_sources_cache, video_sources_query_time
@@ -2548,6 +2566,14 @@ def get_video_sources(fps=30, height=720, delay=1):
                 if size:
                     options["video_size"] = size
                 sources.append(("Capture Screen", {"target": f"{display}+0,0", "format": "x11grab", "options": options}))
+                for window_id, window_name in get_x11_windows():
+                    sources.append((
+                        f"Capture Window: {window_name}", {
+                            "target": display,
+                            "format": "x11grab",
+                            "options": {"framerate": str(fps), "draw_mouse": "1", "window_id": window_id},
+                        },
+                    ))
 
     except Exception:
         pass
