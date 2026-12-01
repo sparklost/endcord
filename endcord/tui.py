@@ -2649,7 +2649,7 @@ class TUI():
 
         # tree_up
         elif key == 500:
-            if self.tree_selected >= 0:
+            if self.tree_selected > 0:
                 if self.tree_index and self.tree_selected <= self.tree_index + 2:
                     self.tree_index -= 1
                 self.tree_selected -= 1

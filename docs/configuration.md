@@ -95,7 +95,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     For this to work, either GNU `source-highlight` or `python-pygments` needs to be installed.
 - `tree_show_folders = True`  
     Whether to show or hide server folders in tree.
-- `wrap_around = True`  
+- `wrap_around = False`  
     Wrap around selection in tree and extra window, i.e. go to first when moving selection past last item and opposite.
 - `mouse = True`  
     Disable if there are issues with mouse controls.  

@@ -105,9 +105,9 @@ All keybindings will work in windowed mode, even those not available in terminal
 Note: To have tray icon on Linux, [ayatana appindicator](https://github.com/AyatanaIndicators/libayatana-appindicator) must be installed.
 
 ### Legacy theme
-Endcord default theme uses non-standard characters to display some TUI elements, and these characters may not work on some terminals, or look weird wit
-h some fonts.
-If that happens, use [legacy theme](themes/legacy.ini). It is used by default on windows.
+Endcord default theme uses non-standard characters to display some TUI elements, and these characters may not work on some terminals, or look weird with some fonts.
+If that happens, use [windows-tui](themes/windows-tui.ini) or [legacy](themes/legacy.ini) theme.  
+Windows-tui theme looks much more like original so try it first.
 
 ### Virus scanners are flagging endcord binaries as malware
 These are false positives. Binaries are built using nuitka, the problem is that its regularly used by other people to distribute malware. So some AVs flag all nuitka-built binaries as malware. [Ref](https://nuitka.net/user-documentation/common-issue-solutions.html#windows-virus-scanners).

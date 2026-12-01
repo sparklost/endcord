@@ -14,7 +14,8 @@
 </div>
 
 Endcord is a third-party feature rich Discord client, running entirely in terminal (or in its own GTK3 window).  
-It is built with Python (this [doesn't mean its slow](docs/faq.md#note-on-python-performance-misconceptions)) and ncurses library, to deliver lightweight yet feature rich experience.  
+Built with Python and ncurses, Endcord delivers a lightweight yet powerful experience without compromising on performance ([Python performance misconceptions](docs/faq.md#note-on-python-performance-misconceptions)).
+Beyond its built-in features, Endcord provides a powerful extension API, allowing users to extend its functionality and even create real Discord bots.
 [More screenshots](https://github.com/sparklost/endcord/blob/main/.github/screenshots.md).  
 Official endcord will always stay **purely human project**.  
 Endcord is source-available licensed, and thus not open source, more details [here](docs/faq.md#source-available-license). You are not allowed to create public fork that modifies the code.  

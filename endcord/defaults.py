@@ -38,7 +38,7 @@ settings = {
     "max_media_cache_age": 7,
     "syntax_highlight": True,
     "tree_show_folders": True,
-    "wrap_around": True,
+    "wrap_around": False,
     "mouse": True,
     "mouse_scroll_sensitivity": 3,
     "mouse_scroll_selection": False,
