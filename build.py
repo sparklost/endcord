@@ -676,40 +676,6 @@ def patch_pystray():
         iprint(f"Nothing to patch in file {path}")
 
 
-def patch_pygobject():
-    """
-    Search for gi/_enum.py in .venv and defer `from . import _gi` to avoid a circular import in nuitka binary.
-    Temoraty fix for https://github.com/Nuitka/Nuitka/issues/4198
-    """
-    if sys.platform == "win32":
-        return
-    fprint("Patching pygobject")
-    if not os.path.exists(".venv"):
-        return
-    path = find_file_in_venv("gi", "_enum.py", recurse=False)
-    if not path:
-        return
-    with open(path, "r", encoding="utf-8") as f:
-        content = f.read()
-    if "__module__ = _gi.__name__" not in content and "from . import _gi" not in content:
-        return
-    new_content = re.sub(r"\nfrom \. import _gi\s*\n+", "\n\n\n", content, count=1)
-    new_content = new_content.replace("__module__ = _gi.__name__", '__module__ = "gi._gi"')
-    new_content = re.sub(
-        r'(if "__gtype__" not in enum_class\.__dict__:\n)([ \t]+)type_name =',
-        r"\1\2from . import _gi\n\2type_name =",
-        new_content, count=1,
-    )
-    new_content = re.sub(
-        r'(if "__gtype__" not in flags_class\.__dict__:\n)([ \t]+)type_name =',
-        r"\1\2from . import _gi\n\2type_name =",
-        new_content, count=1,
-    )
-    if new_content != content:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(new_content)
-
-
 def compress_emoji():
     """Compress emoji dict"""
     fprint("Compressing emoji data")
@@ -1267,7 +1233,6 @@ def build_with_nuitka(level, onedir, clang, mingw, compile_deps, print_cmd=False
         package_data += ["soundcard"]
     if windowed:
         options += ["--gi-version=Gtk=3.0", "--gi-version=Gdk=3.0"]
-        patch_pygobject()
 
     # platform-specific
     if sys.platform == "linux":

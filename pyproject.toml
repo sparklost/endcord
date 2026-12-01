@@ -11,7 +11,7 @@ dependencies = [
     "soundcard>=0.4.6",
     "soundfile>=0.14.0",
     "numpy>=2.5.5",
-    "pycryptodome>=4.6.0",
+    "pycryptodome>=4.7.0",
     "pywin32>=312; sys_platform == 'win32'",
     "pywin32-ctypes>=0.2.3; sys_platform == 'win32'",
     "windows-curses>=2.4.2; sys_platform == 'win32'",
@@ -23,7 +23,7 @@ dependencies = [
 [dependency-groups]
 build = [
     "cython>=3.3.2",
-    "nuitka[onefile]>=4.4",
+    "nuitka[onefile]>=4.4.1",
     "pyinstaller>=6.22.3",
     "setuptools>=82.0.0",
 ]
