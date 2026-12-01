@@ -94,13 +94,13 @@ def draw_border(screen, corners, color):
         pass
 
 
-def main_tui(screen, config, defaults, title):
+def main_tui(screen, config_data, defaults, title):
     """Main settings editor tui"""
     curses.use_default_colors()
     curses.curs_set(0)
     curses.mousemask(curses.ALL_MOUSE_EVENTS)
     curses.mouseinterval(0)
-    curses.init_pair(1, config["color_default"][0], config["color_default"][1])
+    curses.init_pair(1, config_data["color_default"][0], config_data["color_default"][1])
     curses.init_pair(2, COLOR_SELECTED[0], COLOR_SELECTED[1])
     curses.init_pair(3, COLOR_CURSOR[0], COLOR_CURSOR[1])
     curses.init_pair(4, 196, COLOR_SELECTED[1])   # invalid text on selected row
@@ -111,7 +111,7 @@ def main_tui(screen, config, defaults, title):
         backspace_code = 8 if (curses.erasechar() == 8 or "XTERM_VERSION" in os.environ or sys.platform == "win32") else 127
     except Exception:
         backspace_code = 127
-    fallback_keybinding_parser = (config["fallback_keybinding_parser"] or sys.platform == "win32") and not uses_gtkcurses
+    fallback_keybinding_parser = (config_data["fallback_keybinding_parser"] or sys.platform == "win32") and not uses_gtkcurses
     if fallback_keybinding_parser:
         screen.keypad(True)
         get_key = keybinding.get_key_fallback
@@ -123,11 +123,11 @@ def main_tui(screen, config, defaults, title):
         screen.keypad(False)
         get_key = keybinding.get_key
 
-    values = {key: config.get(key, defaults[key]) for key in defaults}
+    values = {key: config_data.get(key, defaults[key]) for key in defaults}
     original = dict(values)
     changed = False
-    bordered = not config["compact"]
-    border_corners = config["border_corners"]
+    bordered = not config_data["compact"]
+    border_corners = config_data["border_corners"]
     x0 = int(bordered)
     names = list(defaults)
     key_w = len(max(names, key=len))
@@ -343,7 +343,7 @@ def main_tui(screen, config, defaults, title):
         elif action in (2, 3):   # SAVE, SAVE+EXIT
             for key in defaults:
                 if values[key] != original[key]:
-                    update_config(config, key, repr(values[key]))   # "None" string is parsed back to None
+                    update_config(config_data, key, repr(values[key]))   # "None" string is parsed back to None
                     original[key] = values[key]
                     changed = True
         if action in (3, 4):   # SAVE+EXIT, DISCARD
@@ -354,12 +354,12 @@ def main_tui(screen, config, defaults, title):
     return changed
 
 
-def settings(config, defaults, title="Settings"):
+def settings(config_data, defaults, title="Settings"):
     """Show settings editor"""
     try:
-        changed = curses.wrapper(main_tui, config, defaults, title)
+        changed = curses.wrapper(main_tui, config_data, defaults, title)
     except curses.error as e:
         if str(e) == "addwstr() returned ERR":
             sys.exit("There was no enough space to render the TUI, please increase the terminal size")
-        return config, False
-    return config, changed
+        return config_data, False
+    return config_data, changed

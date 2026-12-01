@@ -1427,7 +1427,7 @@ class TUI():
 
 
     def draw_subtitle_line(self):
-        """Draw subtitle line, of no text then remove it"""
+        """Draw subtitle line, if no text then remove it"""
         if self.disable_drawing:
             return
         if not self.subtitle_txt.strip(" ").strip("─"):

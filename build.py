@@ -823,7 +823,7 @@ def toggle_windowed(check_only=False):
 
 def enable_extensions(enable=True, check_only=False, silent=False):
     """"Enable/disable extensions support in the code"""
-    for path in ("./endcord/app.py", "./endcord/profile_nanager.py"):
+    for path in ("./endcord/app.py", "./endcord/profile_manager.py"):
         with open(path, "r", encoding="utf-8") as f:
             lines = f.readlines()
         changed = False
