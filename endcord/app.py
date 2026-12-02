@@ -9148,7 +9148,7 @@ class Endcord:
         self.stop_event = threading.Event()
         self.stop_idle_event = threading.Event()
 
-        # restore last state
+        # load last state
         if self.config["remember_state"]:
             self.state = utils.load_json(f"state_{self.profiles["selected"]}.json", self.state)
             if self.fun == 3 and "snow" in self.state and not self.state["snow"]:
@@ -9249,14 +9249,15 @@ class Endcord:
             else:
                 last_run = (6, 1)
             if self.fun == 3:
-                if self.inline_media:
+                if self.inline_media and not uses_gtkcurses:
                     self.update_extra_line("Snow easter egg doesnt work well with inline images, run 'toggle_snow' comand to enable it", timed=False)
                     self.fun = 1
                     self.tui.set_fun(1)
                     self.state["snow"] = False
                     utils.save_json(self.state, f"state_{self.profiles["selected"]}.json")
                 else:
-                    self.update_extra_line("Snow easter egg can be CPU-heavy, run 'toggle_snow' command to stop it", timed=False)
+                    self.update_extra_line("Snow easter egg can be CPU-heavy, run 'toggle_snow' command to stop it", timed=("snow" not in self.state))
+                    self.state["snow"] = True
             if self.fun == 4 and last_run != (4, 1):
                 self.update_extra_line("Personalized ADs will be shown here, click this to opt-out", timed=False, color=20)
 

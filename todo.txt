@@ -23,10 +23,10 @@ Add full/ascii/block media viewer (standalone popup player with UI)
 Add full/ascii/block video calls (standalone popup player with UI)
 
 MORE COLORS:
-Patch python 3.14 using python 3.16 curses module to enable 255+ colors
+Patch python 3.15 using python 3.16 curses module to enable 255+ colors
 Update tui.py to support 255+ color pairs
 
 EXTENSIONS:
+endcord-zmachine (client side)
 endcord-p2p-network (name subject to change)
 endflux
-endcord-zmachine (cielt side)

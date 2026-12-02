@@ -1102,7 +1102,7 @@ class TUI():
             curses.init_pair(15, bkp_fg, bkp_bg)
             self.red_list = []
 
-        elif self.fun == 3 and not uses_gtkcurses:
+        elif self.fun == 3:
             h, w = self.screen.getmaxyx()
             flakes = []
             while self.run and self.fun == 3:
