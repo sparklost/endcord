@@ -11,7 +11,7 @@ import time
 
 from endcord import git, keybinding, peripherals, utils
 
-BUTTONS = ("Install/Update", "Uninstall", "Update All", "Quit")
+BUTTONS = ("Install/Update", "Uninstall", "Update All", "Check Updates", "Quit")
 EXT_PATH = os.path.expanduser(os.path.join(peripherals.config_path, "Extensions"))
 uses_gtkcurses = hasattr(curses, "GTKCURSES")
 
@@ -33,8 +33,8 @@ def read_extension(ext_file):
     return info
 
 
-def check_updates(config):
-    """Check installed extensions for updates once per day"""
+def check_updates(config, force=False):
+    """Check installed extensions for updates once per day, or now if forced"""
     last_check = utils.load_json("version.json", {
         "time": int(time.time()),
         "current": peripherals.VERSION,
@@ -42,7 +42,7 @@ def check_updates(config):
         "extensions": {},
     }, create=True)
     just_updated = git.ver_to_tuple(peripherals.VERSION) > git.ver_to_tuple(last_check["current"])
-    if not just_updated and (not config["check_for_updates"] or int(time.time()) - max(last_check["time"], last_check.get("ext_time", 0)) < 86400):
+    if not force and not just_updated and (not config["check_for_updates"] or int(time.time()) - max(last_check["time"], last_check.get("ext_time", 0)) < 86400):
         return
     extensions, _ = utils.get_extensions(EXT_PATH)
     for ext_file, _ in extensions:
@@ -297,7 +297,8 @@ def main_tui(screen, config):
 
         # keyboard
         elif key in (27, "ESC", "C-c"):
-            action = 3   # QUIT
+            action = 4   # QUIT
+
         elif key in (curses.KEY_UP, "UP"):
             target = max(selected - 1, 0)
         elif key in (curses.KEY_DOWN, "DOWN"):
@@ -316,7 +317,7 @@ def main_tui(screen, config):
         selected_row = rows[selected] if rows else None
 
         # execute actions
-        if action in (0, 2):
+        if action in (0, 2, 3):
             screen.addstr(hint_y, x0, "Working...".center(row_w + 1), curses.color_pair(1))
             screen.refresh()
         if action == 0 and selected_row:   # INSTALL/UPDATE
@@ -339,9 +340,12 @@ def main_tui(screen, config):
                     install(config, item)
                     updated += 1
             message = f"Updated {updated} extension{"s" if updated != 1 else ""}"
-        elif action == 3:   # QUIT
+        elif action == 3:   # CHECK UPDATES
+            check_updates(config, True)
+            message = "Checked for updates"
+        elif action == 4:   # QUIT
             break
-        if action in (0, 1, 2):
+        if action in (0, 1, 2, 3):
             rows = get_rows(online)
 
     screen.clear()
