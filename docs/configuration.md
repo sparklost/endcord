@@ -15,7 +15,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 
 ### Main
 - `theme = None`  
-    Custom theme path, or name of file in `Themes` directory.  Set to `None` to use theme from `config.ini` `[theme]` section or defaults.
+    Custom theme path, or name of file in `Themes` directory. Note that theme from config section overrides loaded theme settings.
 - `extensions = True`  
     Enable extensions.
 - `rpc = True`  
@@ -651,7 +651,7 @@ Note: everything after `%content` may be pushed to newline.
 - `inline_media: true`  
     Enable drawing inline images.
 - `large_emoji: true`  
-    Wether to draw large image emoji when message text only consists of image emoji and spaces.
+    Whether to draw large image emoji when message text only consists of image emoji and spaces.
 - `ctrl_shift_v_paste: false`  
     If `true` will enable `Ctrl+Shift+V` for pasting TEXT ONLY. Ctrl+V is already gtk-natively handling smart-paste.
 - `enable_shift_backspace: false`  

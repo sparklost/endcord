@@ -93,6 +93,19 @@ def get_themes():
     return themes
 
 
+def get_section_keys(path, section):
+    """Return list of keys explicitly set in config section"""
+    path = os.path.expanduser(path)
+    if not os.path.exists(path):
+        return []
+    config = ConfigParser(interpolation=None)
+    with open(path, "r", encoding="utf-8") as f:
+        config.read_file(f)
+    if not config.has_section(section):
+        return []
+    return list(config[section].keys())
+
+
 def merge_configs(custom_config_path, theme_path):
     """Merge config and themes, from various locations"""
     gen_config = False
@@ -114,9 +127,10 @@ def merge_configs(custom_config_path, theme_path):
         theme_path = os.path.expanduser(config["theme"])
     saved_themes = get_themes()
     try:
-        theme = load_config(custom_config_path, defaults.theme, section="theme", gen_config=gen_config)
+        config_theme = load_config(custom_config_path, defaults.theme, section="theme", gen_config=gen_config)
     except Exception as e:
         return None, None, f"Error parsing config: {e}"
+    theme = config_theme
     theme["theme_path"] = None
     if theme_path:
         # if path is only file name without extension
@@ -130,9 +144,13 @@ def merge_configs(custom_config_path, theme_path):
         if not error:
             theme_path = os.path.expanduser(theme_path)
             try:
-                theme = load_config(theme_path, theme, section="theme")
+                theme = load_config(theme_path, config_theme, section="theme")
             except Exception as e:
                 return None, None, f"Error parsing config: {e}"
+            # options set in config override theme from file
+            for key in get_section_keys(custom_config_path, "theme"):
+                if key in config_theme:
+                    theme[key] = config_theme[key]
             theme["theme_path"] = theme_path
     config.update(theme)
     return config, gen_config, error

@@ -96,12 +96,9 @@ class GtkCursesMedia:
         self.clip_area = (0, 0)   # visible rows, top and bottom
         self.pfp_cache_path = os.path.expanduser(os.path.join(peripherals.cache_path, "pfp-small"))
         os.makedirs(self.pfp_cache_path, exist_ok=True)
-
-        # make room for pfp in message formats
         self.pfp_size = 1
-        if self.pfp:
+        if self.pfp:   # make room for pfp in message formats
             self.pfp_size = self.shift_formats()
-
         self.pfp_side = round(min(self.pfp_size * self.gtk_window.char_height, self.pfp_size * 2 * self.gtk_window.char_width))
         self.pfp_x_offset = (self.pfp_size * 2 * self.gtk_window.char_width - self.pfp_side) / 2
         self.pfp_y_offset = (self.pfp_size * self.gtk_window.char_height - self.pfp_side) / 2

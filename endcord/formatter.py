@@ -1799,21 +1799,24 @@ class ChatGenerator:
 
         # replied message line
         if message["referenced_message"]:
+            pings = None
             ref_message = message["referenced_message"].copy()
             if ref_message["id"]:
-                if self.blocked_mode and ref_message["user_id"] in blocked and not show_blocked:
+                ref_user_id = ref_message["user_id"]
+                if self.blocked_mode and ref_user_id in blocked and not show_blocked:
                     ref_message["username"] = "blocked"
                     ref_message["global_name"] = "blocked"
                     ref_message["nick"] = "blocked"
                     ref_message["content"] = "Blocked message"
                     reply_color_format = self.color_blocked
                 for member in member_roles:
-                    if member["user_id"] == ref_message["user_id"]:
+                    if member["user_id"] == ref_user_id:
                         if not ref_message["nick"]:
                             ref_message["nick"] = member.get("nick")
                         break
                 global_name = get_global_name(ref_message, self.use_nick)
                 reply_embeds = ref_message["embeds"].copy()
+                pings = "@" if ref_user_id in [item["id"] for item in message["mentions"]] else ""
                 content = ""
                 emoji_ranges = []
                 if ref_message["content"]:
@@ -1842,8 +1845,8 @@ class ChatGenerator:
                                 content += f"[rich embed]: {embed_url}"
                             else:
                                 content += f"[{clean_type(embed["type"])} embed]"
-                reply_line = lazy_replace(self.format_reply, "%username", lambda: normalize_string(ref_message["username"], self.dyn_limit_username, emoji_safe=False, fill=not (self.dynamic_name_len)))
-                reply_line = lazy_replace(reply_line, "%global_name", lambda: normalize_string(global_name, self.dyn_limit_username, emoji_safe=True, fill=not (self.dynamic_name_len)))
+                reply_line = lazy_replace(self.format_reply, "%username", lambda: normalize_string(pings + ref_message["username"], self.dyn_limit_username, emoji_safe=False, fill=not (self.dynamic_name_len)))
+                reply_line = lazy_replace(reply_line, "%global_name", lambda: normalize_string(pings + global_name, self.dyn_limit_username, emoji_safe=True, fill=not (self.dynamic_name_len)))
                 reply_line = lazy_replace(reply_line, "%timestamp", lambda: generate_timestamp(ref_message["timestamp"], self.format_timestamp, self.convert_timezone))
                 pre_content_len = len(reply_line.split("%content")[0])
                 reply_line = lazy_replace(reply_line, "%content", lambda: content.replace("\r", " ").replace("\n", " "))
@@ -1858,9 +1861,9 @@ class ChatGenerator:
             reply_line = normalize_string(reply_line, max_length, emoji_safe=True, dots=True)
             if self.dynamic_name_len:
                 if self.dynamic_name_len == 1:
-                    name_len = len(ref_message["username"][:self.dyn_limit_username])
+                    name_len = len(ref_message["username"][:self.dyn_limit_username]) + (1 if pings else 0)
                 else:
-                    name_len = len(limit_width_wch(global_name, self.dyn_limit_username)[0])
+                    name_len = len(limit_width_wch(global_name, self.dyn_limit_username)[0]) + (1 if pings else 0)
             chat.append(reply_line)
             if disable_formatting or reply_color_format == self.color_blocked:
                 chat_format.append([color_base])
