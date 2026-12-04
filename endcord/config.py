@@ -123,6 +123,7 @@ def merge_configs(custom_config_path, theme_path):
     except Exception as e:
         return None, None, f"Error parsing config: {e}"
     config["config_path"] = custom_config_path
+    theme_override = config.get("theme_override", False)
     if not theme_path and config["theme"]:
         theme_path = os.path.expanduser(config["theme"])
     saved_themes = get_themes()
@@ -144,13 +145,13 @@ def merge_configs(custom_config_path, theme_path):
         if not error:
             theme_path = os.path.expanduser(theme_path)
             try:
-                theme = load_config(theme_path, config_theme, section="theme")
+                theme = load_config(theme_path, dict(defaults.theme), section="theme")
             except Exception as e:
                 return None, None, f"Error parsing config: {e}"
-            # options set in config override theme from file
-            for key in get_section_keys(custom_config_path, "theme"):
-                if key in config_theme:
-                    theme[key] = config_theme[key]
+            if theme_override:
+                for key in get_section_keys(custom_config_path, "theme"):
+                    if key in config_theme:
+                        theme[key] = config_theme[key]
             theme["theme_path"] = theme_path
     config.update(theme)
     return config, gen_config, error

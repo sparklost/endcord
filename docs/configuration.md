@@ -15,7 +15,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 
 ### Main
 - `theme = None`  
-    Custom theme path, or name of file in `Themes` directory. Note that theme from config section overrides loaded theme settings.
+    Custom theme path, or name of file in `Themes` directory.  
+    To allow theme secion from config to override settings from this file, set `theme_override = True`.
 - `extensions = True`  
     Enable extensions.
 - `rpc = True`  
@@ -77,6 +78,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     Time in seconds the cursor stays OFF. Set to `None` or `0` to disable cursor blinking.
 - `tab_spaces = 4`  
     How many spaces are inserted when pressing tab button or loading tab character from external editor.
+- `theme_override = False`  
+    Turning this ON will make all settings from theme section in the config override already loaded theme file.
 - `blocked_mode = 1`  
     What to do with blocked/ignored messages:  
     0 - No blocking  

@@ -164,7 +164,8 @@ Games can be blacklisted using `game_detection_blacklist` command.
 ### Theming
 Custom theme path can be provided with `-c [PATH_TO_THEME]` flag or in `config.ini`.
 Theme can also be changed in `config.ini` under section `[theme]`.
-Loading order: theme from file -> `config.ini` theme overrides everything -> unset options loaded from default theme.
+Loading order: theme from file -> `config.ini` theme section -> builtin default theme.  
+If `theme_override = True` is set, then all options from theme section from config will override same options in theme from file.  
 If theme is not found at provided path, default theme will be written to it.
 If only file name is provided, without `.ini` extension, theme will be searched in `Themes` directory, see [Configuration](configuration.md) for path.
 Default themes are assumed to be drawn on dark terminal background (preferably black).
