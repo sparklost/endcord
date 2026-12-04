@@ -388,6 +388,7 @@ class Endcord:
             self.inline_media = gtkcurses_media.GtkCursesMedia(
                 self, curses.get_window(),
                 curses.EMOJI_MEDIA, curses.PFP_MEDIA, curses.INLINE_MEDIA,
+                emoji_large=curses.LARGE_EMOJI,
             )
             self.tui.load_inline_media(self.inline_media)
 
@@ -513,7 +514,7 @@ class Endcord:
                 self.extensions.append(instance)
                 repo_name = ext_class.EXT_SOURCE.strip("/").split("/")[-1]
                 latest_version = self.ext_updates.get(repo_name, ext_class.EXT_VERSION).split(" ")[0] if self.ext_updates else ext_class.EXT_VERSION
-                ext_outdated = " (OUTDATED)" if latest_version != ext_class.EXT_VERSION else ""
+                ext_outdated = " (OUTDATED)" if utils.ver_to_tuple(latest_version) > utils.ver_to_tuple(ext_class.EXT_VERSION) else ""
                 if ext_app_version.split(".")[:2] != version.split(".")[:2]:
                     log_text.append(f"  {ext_name} {ext_version}{ext_outdated} - WARNING: This extension is built for different endcord version!")
                     num_outdated += 1
@@ -8908,7 +8909,7 @@ class Endcord:
             "version": peripherals.VERSION,
             "extensions": {},
         }, create=True)
-        just_updated = manual or git.ver_to_tuple(peripherals.VERSION) > git.ver_to_tuple(last_check["current"])
+        just_updated = manual or utils.ver_to_tuple(peripherals.VERSION) > utils.ver_to_tuple(last_check["current"])
         if just_updated:
             last_check["current"] = peripherals.VERSION
         if just_updated and os.path.exists(os.path.join(peripherals.config_path, "docs")):   # clean docs after update
@@ -8916,7 +8917,7 @@ class Endcord:
             os.makedirs(os.path.join(peripherals.config_path, "docs"), exist_ok=True)
         if not manual and not just_updated and int(time.time()) - last_check["time"] < self.config["check_update_interval"] * 86400:
             return
-        if manual or git.ver_to_tuple(peripherals.VERSION) > git.ver_to_tuple(last_check["version"]):
+        if manual or utils.ver_to_tuple(peripherals.VERSION) > utils.ver_to_tuple(last_check["version"]):
             last_check["version"] = peripherals.VERSION
         last_check["time"] = int(time.time())
         text = ""
@@ -8945,7 +8946,7 @@ class Endcord:
                 ext_last_check = last_check["extensions"].get(repo_name, extension.EXT_VERSION).rsplit(" ", 1)
                 ext_last_check = (extension.EXT_VERSION, None) if len(ext_last_check) < 2 else ext_last_check
                 ext_version, etag = ext_last_check
-                if manual or git.ver_to_tuple(extension.EXT_VERSION) > git.ver_to_tuple(ext_version):
+                if manual or utils.ver_to_tuple(extension.EXT_VERSION) > utils.ver_to_tuple(ext_version):
                     ext_version = extension.EXT_VERSION
                 etag = last_check["extensions"].get(repo_name, (None, None))[1]
                 new_version, new_etag = git.check_for_update(ext_version, repo_owner, repo_name, etag, proxy=self.config["proxy"])

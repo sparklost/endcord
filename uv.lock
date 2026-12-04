@@ -269,7 +269,6 @@ build = [
     { name = "cython" },
     { name = "nuitka" },
     { name = "pyinstaller" },
-    { name = "setuptools" },
 ]
 media = [
     { name = "av" },
@@ -303,7 +302,6 @@ build = [
     { name = "cython", specifier = ">=3.3.2" },
     { name = "nuitka", extras = ["onefile"], specifier = ">=4.4.1" },
     { name = "pyinstaller", specifier = ">=6.22.3" },
-    { name = "setuptools", specifier = ">=82.0.0" },
 ]
 media = [
     { name = "av", specifier = "==19.0.2" },

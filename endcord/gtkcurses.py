@@ -69,6 +69,7 @@ BG_ALPHA_COLOR = 1.0
 EMOJI_MEDIA = True
 PFP_MEDIA = True
 INLINE_MEDIA = True
+LARGE_EMOJI = True
 APP_NAME = "endcord"
 CTRL_SHIFT_V_PASTE = False   # enable Ctrl+Shift+V pasting
 ENABLE_SHIFT_BACKSPACE = False
@@ -125,6 +126,7 @@ if config_path:
             EMOJI_MEDIA = config.get("emoji_media", EMOJI_MEDIA)
             PFP_MEDIA = config.get("pfp_media", PFP_MEDIA)
             INLINE_MEDIA = config.get("inline_media", INLINE_MEDIA)
+            LARGE_EMOJI = config.get("large_emoji", LARGE_EMOJI)
             CTRL_SHIFT_V_PASTE = config.get("ctrl_shift_v_paste", CTRL_SHIFT_V_PASTE)
             ENABLE_SHIFT_BACKSPACE = config.get("enable_shift_backspace", ENABLE_SHIFT_BACKSPACE)
             ENABLE_TRAY = config.get("enable_tray", ENABLE_TRAY)
@@ -148,6 +150,7 @@ if config_path:
             "emoji_media": EMOJI_MEDIA,
             "pfp_media": PFP_MEDIA,
             "inlin_media": INLINE_MEDIA,
+            "large_emoji": LARGE_EMOJI,
             "ctrl_shift_v_paste": CTRL_SHIFT_V_PASTE,
             "enable_tray": ENABLE_TRAY,
             "tray_icon_normal": TRAY_ICON_NORMAL,

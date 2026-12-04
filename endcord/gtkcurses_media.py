@@ -24,6 +24,7 @@ IMAGE_SIZES = [16, 20, 22, 24, 28, 32, 40, 44, 48, 56, 60, 64, 80, 96, 100, 128,
 
 WEBP_PIXBUF = "webp" in [pixbuf_format.get_name() for pixbuf_format in GdkPixbuf.Pixbuf.get_formats()]
 USE_PILLOW = False
+LARGE_PREFIX = "L"
 if not WEBP_PIXBUF and importlib.util.find_spec("PIL"):
     from PIL import Image, features
     USE_PILLOW = features.check("webp")
@@ -46,7 +47,7 @@ def load_surface(path, w, h, scale):
 class GtkCursesMedia:
     """Draws media over gtkcurses text buffer"""
 
-    def __init__(self, app, gtk_window, emoji=True, pfp=True, inline=True, pfp_round=True, pfp_aa=True):
+    def __init__(self, app, gtk_window, emoji=True, pfp=True, inline=True, emoji_large=True, pfp_round=True, pfp_aa=True):
         self.app = app
         self.tui = app.tui
         self.gtk_window = gtk_window
@@ -62,6 +63,7 @@ class GtkCursesMedia:
         self.my_id = None
         self.my_avatar_id = None
         self.emoji = emoji
+        self.emoji_large = emoji_large
         self.pfp = pfp
 
         # emoji
@@ -76,9 +78,12 @@ class GtkCursesMedia:
         self.post_one_reaction_len = len(self.app.config["format_one_reaction"].split("%reaction")[-1])
         self.size = round(self.gtk_window.char_height)
         self.x_offset = max(0, (2 * self.gtk_window.char_width - self.size) / 2)
+        self.size_large = 2 * self.size   # fills 4x2 square
+        self.x_offset_large = max(0, (4 * self.gtk_window.char_width - self.size_large) / 2)
         if self.emoji:
             self.app.placeholder_emoji = True
             self.app.formatter.placeholder_emoji = "  "
+            self.app.formatter.large_emoji = emoji_large
 
         # pfp
         self.round = pfp_round
@@ -88,7 +93,7 @@ class GtkCursesMedia:
         self.pfp_lock = threading.Lock()
         self.pfp_pos_cache = []   # (rel_y, key)
         self.pfp_draw_list = []   # (abs_y, abs_x, key)
-        self.pfp_clip = (0, 0)   # visible rows, top and bottom
+        self.clip_area = (0, 0)   # visible rows, top and bottom
         self.pfp_cache_path = os.path.expanduser(os.path.join(peripherals.cache_path, "pfp-small"))
         os.makedirs(self.pfp_cache_path, exist_ok=True)
 
@@ -179,7 +184,7 @@ class GtkCursesMedia:
 
         # pfp
         cr.save()
-        top, bottom = self.pfp_clip
+        top, bottom = self.clip_area
         cr.rectangle(0, top * char_height, self.gtk_window.curses_window.ncols * char_width, (bottom - top) * char_height)
         cr.clip()
         for abs_y, abs_x, key in self.pfp_draw_list:
@@ -208,12 +213,20 @@ class GtkCursesMedia:
         cr.restore()
 
         # emoji
-        for abs_y, abs_x, emoji_id in self.chat_draw_list + self.extra_draw_list:
-            surface = self.images.get(emoji_id)
-            if not surface:
-                continue
-            cr.set_source_surface(surface, abs_x * char_width + self.x_offset, abs_y * char_height)
-            cr.paint()
+        top, bottom = self.clip_area
+        for draw_list, clip in ((self.chat_draw_list, True), (self.extra_draw_list, False)):
+            cr.save()
+            if clip:
+                cr.rectangle(0, top * char_height, self.gtk_window.curses_window.ncols * char_width, (bottom - top) * char_height)
+                cr.clip()
+            for abs_y, abs_x, emoji_id in draw_list:
+                surface = self.images.get(emoji_id)
+                if not surface:
+                    continue
+                offset = self.x_offset_large if emoji_id.startswith(LARGE_PREFIX) else self.x_offset
+                cr.set_source_surface(surface, abs_x * char_width + offset, abs_y * char_height)
+                cr.paint()
+            cr.restore()
 
 
     def stop(self):
@@ -302,19 +315,21 @@ class GtkCursesMedia:
             chat_y, chat_x = self.tui.win_chat.getbegyx()
             chat_h = self.tui.chat_hw[0]
             subtitle_line = bool(self.tui.win_subtitle_line)
+            top = 1 + subtitle_line
+            bottom = chat_h + 1 + subtitle_line
+            self.clip_area = (top, bottom)
 
             # emoji
             draw_list = []
             for rel_y, rel_x, emoji_id in self.emoji_pos_cache:
                 abs_y = chat_h - (rel_y - self.tui.chat_index - self.tui.have_title - subtitle_line + 1)
-                if abs_y <= subtitle_line or abs_y > chat_h + self.tui.have_title + subtitle_line - 1:
+                emoji_h = 2 if emoji_id.startswith(LARGE_PREFIX) else 1
+                if abs_y + emoji_h <= subtitle_line + 1 or abs_y > chat_h + self.tui.have_title + subtitle_line - 1:
                     continue
                 draw_list.append((abs_y, chat_x + rel_x, emoji_id))
             self.chat_draw_list = draw_list
 
             # pfp
-            top = 1 + subtitle_line
-            bottom = chat_h + 1 + subtitle_line
             draw_list = []
             for rel_y, key in self.pfp_pos_cache:
                 abs_y = chat_h - (rel_y - self.tui.chat_index - self.tui.have_title - subtitle_line + 1)
@@ -322,7 +337,6 @@ class GtkCursesMedia:
                     continue
                 draw_list.append((abs_y, chat_x, key))
             self.pfp_draw_list = draw_list
-            self.pfp_clip = (top, bottom)
 
             # inline images
             draw_list = []
@@ -428,9 +442,11 @@ class GtkCursesMedia:
                         _, rel_x, emoji_id = emoji
                         rel_x -= 1 + self.post_one_reaction_len
                     else:
-                        rel_x, _, emoji_id = emoji
+                        rel_x, end_x, emoji_id = emoji
                     if not emoji_id or rel_x >= chat_w - 1 or len(emoji_id) < 5:
                         continue
+                    if self.emoji_large and not line_map[3] and end_x - rel_x == 4:
+                        emoji_id = LARGE_PREFIX + emoji_id
                     with self.images_lock:
                         if emoji_id not in self.images:
                             self.images[emoji_id] = None
@@ -491,19 +507,24 @@ class GtkCursesMedia:
             emoji_id = self.download_queue.get()
             if emoji_id is None:
                 break
+            key = emoji_id
+            large = emoji_id.startswith(LARGE_PREFIX)
+            if large:
+                emoji_id = emoji_id[len(LARGE_PREFIX):]
             image_path = self.app.discord.get_emoji(emoji_id, img_type="png", cache=self.emoji_cache_path, keepalive=True)
             if not image_path:
                 continue
             scale = self.gtk_window.get_scale_factor()
+            size = self.size_large if large else self.size
             try:
-                surface = load_surface(image_path, self.size, self.size, scale)
+                surface = load_surface(image_path, size, size, scale)
             except (GLib.Error, OSError):
                 logger.warning(f"Failed loading emoji: {emoji_id}")
                 continue
             with self.images_lock:
-                if emoji_id not in self.images:
+                if key not in self.images:
                     continue
-                self.images[emoji_id] = surface
+                self.images[key] = surface
             self.redraw()
 
 

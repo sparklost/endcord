@@ -396,7 +396,15 @@ class GameDetection:
                 if app_id in self.blacklist:
                     continue
 
-                # when identified app appears
+                # prevent duplicates
+                duplicate = False
+                for app in self.activities:
+                    if app["app_id"] == app_id:
+                        duplicate = True
+                        break
+                if duplicate:
+                    continue
+
                 # update activity session
                 self.discord.update_activity_session(
                     app_id,

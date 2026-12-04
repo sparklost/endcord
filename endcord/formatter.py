@@ -550,20 +550,27 @@ def replace_formatted(text, formats, key, replacement, color=None, attr=None):
     return new_text, new_formats
 
 
-def replace_discord_emoji(text, placeholder=None, *ranges_lists):
+def replace_discord_emoji(text, placeholder=None, large=True, max_w=0, *ranges_lists):
     """
     Transform emoji strings into nicer looking ones:
     `<:emoji_name:emoji_id>` --> `:emoji_name:`
+    And handle placeholder and large placeholder emojis
     """
+    matches = list(re.finditer(match_d_emoji, text))
+    mult = 1
+    if placeholder and large and matches and not re.sub(match_d_emoji, "", text).replace(" ", ""):
+        row_w = len(text) + sum(len(placeholder) * 2 - match.end() + match.start() for match in matches)
+        if not max_w or row_w < max_w:
+            mult = 2
     result = []
     emoji_ranges = []
     last_pos = 0
     offset = 0
-    for match in re.finditer(match_d_emoji, text):
+    for match in matches:
         start, end = match.span()
         result.append(text[last_pos:start])
         if placeholder:
-            new_text = placeholder
+            new_text = placeholder * mult
         else:
             new_text = f":{match.group(2)}:"
         result.append(new_text)
@@ -579,7 +586,10 @@ def replace_discord_emoji(text, placeholder=None, *ranges_lists):
         last_pos = end
 
     result.append(text[last_pos:])
-    return "".join(result), emoji_ranges
+    output = "".join(result)
+    if mult == 2:
+        output = f"{output}\n{output}"
+    return output, emoji_ranges
 
 
 def replace_mentions(text, usernames_ids, *ranges_lists, global_name=False, use_nick=False):
@@ -1348,6 +1358,7 @@ class ChatGenerator:
         self.font_ratio = font_ratio
         self.dpw = dpw   # "dots" per character width
         self.placeholder_emoji = "  " if placeholder_emoji else None
+        self.large_emoji = False   # for extensions
         self.placeholder_images = (config["inline_media_height"]) if placeholder_images else None
         self.show_embed_names = config["show_embed_names"] or not self.placeholder_images
 
@@ -1929,7 +1940,7 @@ class ChatGenerator:
             if edited and content.endswith("```"):
                 content += "\n"
             content = replace_bracketed_urls(content)
-            content, emoji_ranges = replace_discord_emoji(content, self.placeholder_emoji)
+            content, emoji_ranges = replace_discord_emoji(content, self.placeholder_emoji, self.large_emoji, max_w=max_length - self.newline_len)
             content, mention_ranges = replace_mentions(content, message["mentions"], emoji_ranges, global_name=self.use_global_name, use_nick=self.use_nick)
             content, role_ranges = replace_roles(content, roles, emoji_ranges, mention_ranges)
             mention_ranges += role_ranges
@@ -2173,7 +2184,7 @@ class ChatGenerator:
                 timestamp_ranges,
                 embed_marker_ranges,
             )
-        standout_ranges = chain(timestamp_ranges, mention_ranges, channel_ranges, emoji_ranges, embed_marker_ranges)
+        standout_ranges = chain(timestamp_ranges, mention_ranges, channel_ranges, [] if self.placeholder_emoji else emoji_ranges, embed_marker_ranges)
 
         # limit message_line and split to multiline
         newline_sign = False
@@ -2327,7 +2338,7 @@ class ChatGenerator:
                 embed_marker_ranges,
                 quote_spans,
             )
-            standout_ranges = chain(timestamp_ranges, mention_ranges, channel_ranges, emoji_ranges, embed_marker_ranges)
+            standout_ranges = chain(timestamp_ranges, mention_ranges, channel_ranges, [] if self.placeholder_emoji else emoji_ranges, embed_marker_ranges)
             quote_nl = False
 
             # limit new_line and split to next line

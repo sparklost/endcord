@@ -386,6 +386,12 @@ def complete_path(path, separator=True):
     return sorted(completions)
 
 
+def ver_to_tuple(v):
+    """Convert semver version to tuple"""
+    v = v.split("v")[-1].split("-")[0].split("+")[0]
+    return tuple(int(p) for p in v.split("."))
+
+
 def search_pfp_cache(cache_path, search_patter, target_id):
     """Search for specified pfp in cache"""
     search_pattern = os.path.join(cache_path, search_patter)

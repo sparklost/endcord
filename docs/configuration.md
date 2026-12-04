@@ -21,7 +21,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `rpc = True`  
     Enable RPC server.
 - `game_detection = True`  
-    Enable game detection service.
+    Enable game detection service. Disable to reduce CPU usage.
 - `vim_mode = False`  
     Enable vim-like mode.
 - `limit_chat_buffer = 100`  
@@ -29,7 +29,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `limit_channel_cache = 10`  
     How many previous channel chats are kept in cache. For each channel `download_msg` number of messages are kept.  Set to `0` to disable caching.  
     Tabbed channels are counted as "pinned" cached channels.  
-    Larger limit_channel_cache value will cause more RAM and CPU usage.a
+    Larger limit_channel_cache value will cause more RAM and CPU usage.
 - `download_msg = 25`  
     Number of messages downloaded in chunks for updating chat. Discord default is 25. Limit: 20-100.  
     Larger values will cause longer waiting time when switching channel and loading chat chunks.
@@ -650,6 +650,8 @@ Note: everything after `%content` may be pushed to newline.
     Enable drawing image profile pictures.
 - `inline_media: true`  
     Enable drawing inline images.
+- `large_emoji: true`  
+    Wether to draw large image emoji when message text only consists of image emoji and spaces.
 - `ctrl_shift_v_paste: false`  
     If `true` will enable `Ctrl+Shift+V` for pasting TEXT ONLY. Ctrl+V is already gtk-natively handling smart-paste.
 - `enable_shift_backspace: false`  

@@ -41,7 +41,7 @@ def check_updates(config, force=False):
         "version": peripherals.VERSION,
         "extensions": {},
     }, create=True)
-    just_updated = git.ver_to_tuple(peripherals.VERSION) > git.ver_to_tuple(last_check["current"])
+    just_updated = utils.ver_to_tuple(peripherals.VERSION) > utils.ver_to_tuple(last_check["current"])
     if not force and not just_updated and (not config["check_for_updates"] or int(time.time()) - max(last_check["time"], last_check.get("ext_time", 0)) < 86400):
         return
     extensions, _ = utils.get_extensions(EXT_PATH)
@@ -57,7 +57,7 @@ def check_updates(config, force=False):
         ext_last_check = str(last_check["extensions"].get(repo_name, local)).rsplit(" ", 1)
         ext_last_check = (local, None) if len(ext_last_check) < 2 else ext_last_check
         ext_version, etag = ext_last_check
-        if git.ver_to_tuple(local) > git.ver_to_tuple(ext_version):
+        if utils.ver_to_tuple(local) > utils.ver_to_tuple(ext_version):
             ext_version = local
         try:
             new_version, new_etag = git.check_for_update(ext_version, repo_owner, repo_name, etag, proxy=config["proxy"])
@@ -94,7 +94,7 @@ def get_rows(online):
                 "path": ext_file,
                 "local": local,
                 "latest": latest,
-                "outdated": git.ver_to_tuple(latest) > git.ver_to_tuple(local),
+                "outdated": utils.ver_to_tuple(latest) > utils.ver_to_tuple(local),
                 "invalid": bad or not info,
             })
     rows.sort(key=lambda row: row["name"])
@@ -156,7 +156,7 @@ def main_tui(screen, config):
     curses.mousemask(curses.ALL_MOUSE_EVENTS)
     curses.mouseinterval(0)
     curses.init_pair(1, -1, -1)
-    curses.init_pair(2, 46, -1)   # greem
+    curses.init_pair(2, 46, -1)   # green
     curses.init_pair(3, 208, -1)   # orange
     curses.init_pair(4, 196, -1)   # red
     curses.init_pair(5, 245, -1)   # description

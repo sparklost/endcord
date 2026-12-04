@@ -25,7 +25,6 @@ build = [
     "cython>=3.3.2",
     "nuitka[onefile]>=4.4.1",
     "pyinstaller>=6.22.3",
-    "setuptools>=82.0.0",
 ]
 media = [
     "av==19.0.2",

@@ -218,11 +218,9 @@ class Gateway():
                 method(*args)
             except Exception:
                 name = method.__self__.EXT_SOURCE.strip("/").split("/")[-1]
-                outdated = self.ext_updates.get(name, method.__self__.EXT_VERSION) != method.__self__.EXT_VERSION
                 logger.error(
                     f"Extension {name} errored in {method_name}, it will keep running but this should be fixed!\n"
-                    f"{"  This extension is outdated, try updating it\n" if outdated else
-                    "  If many more errors appear, disable it until the bug is fixed"}",
+                    f"  If many more errors appear, disable it until the bug is fixed",
                     exc_info=True,
                 )
 
@@ -246,11 +244,9 @@ class Gateway():
                 result = method(*args)
             except Exception:
                 name = method.__self__.EXT_SOURCE.strip("/").split("/")[-1]
-                outdated = self.ext_updates.get(name, method.__self__.EXT_VERSION) != method.__self__.EXT_VERSION
                 logger.error(
                     f"Extension {name} errored in {method_name}, it will keep running but this should be fixed!\n"
-                    f"{"  This extension is outdated, try updating it\n" if outdated else
-                    "  If many more errors appear, disable it until the bug is fixed"}",
+                    f"  If many more errors appear, disable it until the bug is fixed",
                     exc_info=True,
                 )
                 continue
