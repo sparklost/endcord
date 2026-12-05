@@ -2987,16 +2987,16 @@ class Endcord:
                     urls = self.downloading_file["urls"]
                     if self.downloading_file["web"] and self.downloading_file["open"]:   # both true means its "copy to clipboard"
                         try:
-                            num = max(int(input_text) - 1, 0)
-                            if num <= len(self.downloading_file["urls"]):
+                            num = max(int(input_text), 0)
+                            if num < len(urls):
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], False, False, False, True)))
                                 self.download_threads[-1].start()
                         except ValueError:
                             pass
                     if self.downloading_file["web"]:
                         try:
-                            num = max(int(input_text) - 1, 0)
-                            if num <= len(self.downloading_file["urls"]):
+                            num = max(int(input_text), 0)
+                            if num <= len(urls):
                                 url = self.refresh_attachment_url(urls[num])
                                 if self.downloading_file["web"] == 1:
                                     webbrowser.open(url, new=0, autoraise=True)
@@ -3006,8 +3006,8 @@ class Endcord:
                             pass
                     elif self.downloading_file["open"]:
                         try:
-                            num = max(int(input_text) - 1, 0)
-                            if num <= len(self.downloading_file["urls"]):
+                            num = max(int(input_text), 0)
+                            if num < len(urls):
                                 open_type = self.downloading_file["open"]
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], False, open_type)))
                                 self.download_threads[-1].start()
@@ -3015,8 +3015,8 @@ class Endcord:
                             pass
                     else:
                         try:
-                            num = max(int(input_text) - 1, 0)
-                            if num <= len(self.downloading_file["urls"]):
+                            num = max(int(input_text), 0)
+                            if num < len(urls):
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], )))
                                 self.download_threads[-1].start()
                         except ValueError:
@@ -3357,13 +3357,13 @@ class Endcord:
             msg_index = self.lines_to_msg(chat_sel)
             if msg_index is None:
                 return
-            select_num = cmd_args.get("num", 0)
+            select_num = cmd_args.get("num")
             line_urls, inline_images, message_urls = self.get_urls_from_chat(chat_sel, msg_index)
             urls = [url for url, _ in message_urls]
             selected_urls = [url for url, is_embed in line_urls if is_embed] or inline_images
             if urls or selected_urls:
-                if selected_urls and (len(selected_urls) == 1 or select_num):
-                    select_num = max(min(select_num-1, len(selected_urls)-1), 0)
+                if selected_urls and (len(selected_urls) == 1 or select_num is not None):
+                    select_num = max(min(select_num, len(selected_urls)-1), 0)
                     self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(
                         selected_urls[select_num],
                         cmd_type == 4,
@@ -3393,13 +3393,13 @@ class Endcord:
                 return
             if msg_index is None:
                 return
-            select_num = cmd_args.get("num", 0)
+            select_num = cmd_args.get("num")
             line_urls, inline_images, message_urls = self.get_urls_from_chat(chat_sel, msg_index)
             urls = [url for url, _ in message_urls]
             selected_urls = [url for url, _ in line_urls] or inline_images
             if urls or selected_urls:
-                if selected_urls and (len(selected_urls) == 1 or select_num):
-                    select_num = max(min(select_num-1, len(selected_urls)-1), 0)
+                if selected_urls and (len(selected_urls) == 1 or select_num is not None):
+                    select_num = max(min(select_num, len(selected_urls)-1), 0)
                     selected_url = self.refresh_attachment_url(selected_urls[select_num])
                     if cmd_type == 5:
                         webbrowser.open(selected_url, new=0, autoraise=True)
@@ -3422,13 +3422,13 @@ class Endcord:
                 return
             if msg_index is None:
                 return
-            select_num = cmd_args.get("num", 0)
+            select_num = cmd_args.get("num")
             line_urls, inline_images, message_urls = self.get_urls_from_chat(chat_sel, msg_index)
             selected_urls = inline_images or [url for url, is_embed in line_urls if is_embed and self.get_embed_type(msg_index, url) == "media"]
             if not selected_urls:
                 selected_urls = [url for url, is_embed in message_urls if is_embed and self.get_embed_type(msg_index, url) == "media"]
-            if selected_urls and (len(selected_urls) == 1 or select_num):
-                select_num = max(min(select_num-1, len(selected_urls)-1), 0)
+            if selected_urls and (len(selected_urls) == 1 or select_num is not None):
+                select_num = max(min(select_num, len(selected_urls)-1), 0)
                 open_type = 2 if cmd_type == 85 else True
                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(selected_urls[select_num], False, open_type)))
                 self.download_threads[-1].start()
@@ -3653,15 +3653,17 @@ class Endcord:
                 return
             if not react_text:
                 reset = False
-                if "deleted" not in self.messages[msg_index] and "pending" not in self.messages[msg_index]:
-                    self.restore_input_text = (None, "react")
-                    self.ignore_typing = True
-                    self.reacting = {
-                        "id": self.messages[msg_index]["id"],
-                        "username": self.messages[msg_index]["username"],
-                        "global_name": self.messages[msg_index]["global_name"],
-                    }
-                    self.update_status_line()
+                message = self.messages[msg_index]
+                if "deleted" in message or "pending" in message:
+                    return
+                self.restore_input_text = (None, "react")
+                self.ignore_typing = True
+                self.reacting = {
+                    "id": message["id"],
+                    "username": message["username"],
+                    "global_name": message["global_name"],
+                }
+                self.update_status_line()
             else:
                 self.build_reaction(react_text, msg_index=msg_index)
 
@@ -3872,14 +3874,16 @@ class Endcord:
             msg_index = self.lines_to_msg(chat_sel)
             if msg_index is None:
                 return
-            if "deleted" not in self.messages[msg_index] and "pending" not in self.messages[msg_index]:
-                if not self.active_channel["guild_id"] or (self.active_channel["admin"] or self.active_channel.get("allow_manage")):
-                    success = self.discord.send_pin(
-                        self.active_channel["channel_id"],
-                        self.messages[msg_index]["id"],
-                    )
-                else:
-                    self.update_extra_line("Can't pin a message: Not permitted", color=19)
+            message = self.messages[msg_index]
+            if "deleted" in message or "pending" in message:
+                return
+            if not self.active_channel["guild_id"] or (self.active_channel["admin"] or self.active_channel.get("allow_manage")):
+                success = self.discord.send_pin(
+                    self.active_channel["channel_id"],
+                    message[msg_index]["id"],
+                )
+            else:
+                self.update_extra_line("Can't pin a message: Not permitted", color=19)
 
         elif cmd_type == 37:   # PUSH_BUTTON
             msg_index = self.lines_to_msg(chat_sel)
@@ -4702,6 +4706,54 @@ class Endcord:
             if need_restart:
                 self.update_extra_line("Restart needed for changes to take effect", color=self.colors[9])
 
+        elif cmd_type == 93:   # REMOVE_ATTACHMENT
+            select_num = cmd_args.get("num")
+            msg_index = self.lines_to_msg(chat_sel)
+            if msg_index is None:
+                return
+            message = self.messages[msg_index]
+            if "deleted" in message or "pending" in message or not message["embeds"]:
+                return
+            if select_num is None:
+                try:
+                    sel_embed_url = self.chat_map[chat_sel][5][0][0][2]
+                except IndexError:
+                    sel_embed_url = None
+                for num, embed in enumerate(message["embeds"]):
+                    if embed["url"] == sel_embed_url:
+                        select_num = num
+                        break
+                else:
+                    select_num = None
+            file_embeds = [x for x in message["embeds"] if self.discord.cdn_host in x["url"] or self.discord.dyn_cdn_host in x["url"]]
+            if select_num is None:
+                if len(file_embeds) > 1:
+                    return
+                select_num = 0
+            if not (0 <= select_num < len(message["embeds"])):
+                return
+            my_message = message["user_id"] == self.my_id
+            embed = message["embeds"][select_num]
+            if not (self.discord.cdn_host in embed["url"] or self.discord.dyn_cdn_host in embed["url"]):
+                if my_message or self.active_channel["admin"]:
+                    self.discord.update_mesage_key(message["channel_id"], message["id"], "flags", 1 << 2)
+                return
+            if not my_message:
+                return
+            if len(file_embeds) == 1 and message["content"]:
+                self.discord.update_mesage_key(message["channel_id"], message["id"], "attachments", [])
+            else:
+                raw_message = self.discord.get_message_raw(message["channel_id"], message["id"])
+                raw_attachments = raw_message["attachments"]
+                for num_r, attachment in enumerate(raw_attachments):
+                    if attachment["url"] == embed["url"]:
+                        raw_attachments.pop(num_r)
+                        break
+                else:
+                    self.discord.update_mesage_key(message["channel_id"], message["id"], "flags", 1 << 2)
+                    return
+                self.discord.update_mesage_key(message["channel_id"], message["id"], "attachments", raw_attachments)
+
         if success is None:
             self.gateway.set_offline()
             self.update_extra_line("Network error", color=20)
@@ -5347,6 +5399,9 @@ class Endcord:
             return
         if os.path.isdir(path):
             self.update_extra_line("Can't upload directory", color=self.colors[9])
+            return
+        if len(self.ready_attachments) >= 10:
+            self.update_extra_line("Upload limit reached (10 files)", color=self.colors[9])
             return
 
         if not channel_id:

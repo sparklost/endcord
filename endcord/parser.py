@@ -1307,6 +1307,16 @@ def command_string(text):
         cmd_type = 92
         cmd_args = {"ui": 7}
 
+    # 93 - REMOVE_ATTACHMENT
+    elif text_lower.startswith("remove_attachment"):
+        cmd_type = 93
+        forum = False
+        try:
+            num = int(text.split(" ")[1])
+            cmd_args = {"num": num}
+        except (IndexError, ValueError):
+            pass
+
     if not forum:
         cmd_type += 1000
 

@@ -50,6 +50,8 @@
     Go to channel/message mentioned in selected message.
 - `cancel *[download/1/upload/2/attachment/3]`  
     Cancel all downloads and/or uploads. Can use `cancel 1` or `cancel download`... Use just `cancel` to cancel both downloads and uploads.
+- `remove_attachment *[num]`  
+    remove selected attachment.
 - `external_edit`  
     Open external editor to type message in it.
 - `toggle_member_list`  

@@ -36,6 +36,7 @@ COMMAND_ASSISTS = (
     ("copy_message_link - store selected message link in clipboard", "copy_message_link"),
     ("goto_mention *[num] - go to channel/message mention in selected message", "goto_mention"),
     ("cancel *[download/1/upload/2/attachment/3] - cancel all downloads and/or uploads", "cancel"),
+    ("remove_attachment *[num] - remove selected attachment", "remove_attachment"),
     ("external_edit - open external editor to type message in it", "external_edit"),
     ("toggle_member_list - toggle member list", "toggle_member_list"),
     ("toggle_tree - toggle channel tree", "toggle_tree"),

@@ -25,7 +25,7 @@ except ImportError:
         import json
 
 from endcord import peripherals, protobuf, protobuf_schemata, utils
-from endcord.message import prepare_messages
+from endcord.message import prepare_message, prepare_messages
 
 DISCORD_HOST = "discord.com"
 DISCORD_CDN_HOST = "cdn.discordapp.com"
@@ -567,6 +567,19 @@ class Discord():
         return []
 
 
+    def get_message_raw(self, channel_id, message_id):
+        """Get one raw message, used to build message attachment update"""
+        url = f"/api/v9/channels/{channel_id}/messages?limit=1&before={int(message_id) + 1}"
+        data, status = self.request("GET", url, None, self.header)
+        if not status:
+            return None
+        if status == 200:
+            data = json.loads(data)
+            return data[0] if data else []
+        log_api_error(data, status, "get_message_raw")
+        return []
+
+
     def get_reactions(self, channel_id, message_id, reaction):
         """Get reaction for specified message"""
         encoded_reaction = urllib.parse.quote(reaction)
@@ -767,7 +780,7 @@ class Discord():
         return False
 
 
-    def send_message(self, channel_id, message_content, reply_id=None, reply_channel_id=None, reply_guild_id=None, reply_ping=True, attachments=None, stickers=None, embeds=None, nonce=None):
+    def send_message(self, channel_id, message_content, reply_id=None, reply_channel_id=None, reply_guild_id=None, reply_ping=True, attachments=None, stickers=None, embeds=None, nonce=None, echo=False):
         """Send a message in the channel with reply with or without ping"""
         if not nonce:
             nonce = generate_nonce()
@@ -819,40 +832,12 @@ class Discord():
         if not status:
             return None
         if status == 200:
-            data = json.loads(data)
-            if "referenced_message" in data:
-                reference = {
-                    "id": data["referenced_message"]["id"],
-                    "timestamp": data["referenced_message"]["timestamp"],
-                    "content": data["referenced_message"]["content"],
-                    "user_id": data["referenced_message"]["author"]["id"],
-                    "username": data["referenced_message"]["author"]["username"],
-                    "global_name": data["referenced_message"]["author"].get("global_name"),
-                }
-            else:
-                reference = None
-            return {
-                "id": data["id"],
-                "channel_id": data["channel_id"],
-                "guild_id": data.get("guild_id"),
-                "timestamp": data["timestamp"],
-                "edited": False,
-                "content": data["content"],
-                "mentions": data["mentions"],
-                "mention_roles": data["mention_roles"],
-                "mention_everyone": data["mention_everyone"],
-                "user_id": data["author"]["id"],
-                "username": data["author"]["username"],
-                "global_name": data["author"].get("global_name"),
-                "referenced_message": reference,
-                "reactions": [],
-                "stickers": data.get("sticker_items", []),
-            }
+            return prepare_message(json.loads(data)) if echo else True
         log_api_error(data, status, "send_message")
         return False
 
 
-    def update_message(self, channel_id, message_id, message_content, embeds=None):
+    def update_message(self, channel_id, message_id, message_content, embeds=None, echo=False):
         """Update the message in the channel"""
         message_dict = {"content": message_content}
         if embeds and self.bot:
@@ -863,26 +848,21 @@ class Discord():
         if not status:
             return None
         if status == 200:
-            data = json.loads(data)
-            mentions = []
-            if data["mentions"]:
-                for mention in data["mentions"]:
-                    mentions.append({
-                        "username": mention["username"],
-                        "id": mention["id"],
-                    })
-            return {
-                "id": data["id"],
-                "channel_id": data["channel_id"],
-                "guild_id": data.get("guild_id"),
-                "edited": True,
-                "content": data["content"],
-                "mentions": mentions,
-                "mention_roles": data["mention_roles"],
-                "mention_everyone": data["mention_everyone"],
-                "stickers": data.get("sticker_items", []),
-            }
+            return prepare_message(json.loads(data)) if echo else True
         log_api_error(data, status, "update_message")
+        return False
+
+
+    def update_mesage_key(self, channel_id, message_id, key, value):
+        """Update only message attachment"""
+        message_data = json.dumps({key: value})
+        url = f"/api/v9/channels/{channel_id}/messages/{message_id}"
+        data, status = self.request("PATCH", url, message_data, self.header)
+        if not status:
+            return None
+        if status == 200:
+            return True
+        log_api_error(data, status, "update_message_key")
         return False
 
 
