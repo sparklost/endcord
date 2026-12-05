@@ -51,7 +51,7 @@
 - `cancel *[download/1/upload/2/attachment/3]`  
     Cancel all downloads and/or uploads. Can use `cancel 1` or `cancel download`... Use just `cancel` to cancel both downloads and uploads.
 - `remove_attachment *[num]`  
-    remove selected attachment.
+    remove selected attachment or embed. Attachment is not selected and there is more than one, index must be provided. Attachments and embeds are indexed together.
 - `external_edit`  
     Open external editor to type message in it.
 - `toggle_member_list`  

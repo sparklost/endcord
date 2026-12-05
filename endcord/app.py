@@ -4715,16 +4715,18 @@ class Endcord:
             if "deleted" in message or "pending" in message or not message["embeds"]:
                 return
             if select_num is None:
+                sel_embed_url = None
                 try:
-                    sel_embed_url = self.chat_map[chat_sel][5][0][0][2]
+                    if self.chat_map[chat_sel][5][0]:
+                        sel_embed_url = self.chat_map[chat_sel][5][0][0][2]
+                    else:
+                        select_num = self.chat_map[chat_sel][5][5][2]
                 except IndexError:
-                    sel_embed_url = None
+                    pass
                 for num, embed in enumerate(message["embeds"]):
                     if embed["url"] == sel_embed_url:
                         select_num = num
                         break
-                else:
-                    select_num = None
             file_embeds = [x for x in message["embeds"] if self.discord.cdn_host in x["url"] or self.discord.dyn_cdn_host in x["url"]]
             if select_num is None:
                 if len(file_embeds) > 1:
