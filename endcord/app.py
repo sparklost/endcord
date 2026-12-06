@@ -214,6 +214,7 @@ class Endcord:
         self.cached_downloads = []
         self.deleted_cache = []
         self.last_summary_save = time.monotonic() - SUMMARY_SAVE_INTERVAL - 1
+        self.last_message_id = 0
         self.new_version = None
 
         # early load extensions
@@ -286,7 +287,7 @@ class Endcord:
             user_agent=self.user_agent,
         )
         if self.screen:
-            self.tui = tui.TUI(self.screen, self.config, keybindings, command_bindings, draw_tree, draw_member_list)
+            self.tui = tui.TUI(self, self.screen, self.config, keybindings, command_bindings, draw_tree, draw_member_list)
         else:
             self.tui = tui.DummyTUI(self.config)
         if self.fun:
@@ -3598,13 +3599,13 @@ class Endcord:
         elif cmd_type == 19:   # GOTO_MENTION
             select_num = cmd_args.get("num", None)
             channels = []
-            msg_id = self.lines_to_msg(chat_sel)
-            if msg_id is None:
+            msg_index = self.lines_to_msg(chat_sel)
+            if msg_index is None:
                 return
             for chat_line_map in self.chat_map:
-                if not chat_line_map or chat_line_map[0] < msg_id:
+                if not chat_line_map or chat_line_map[0] < msg_index:
                     continue
-                if chat_line_map[0] > msg_id:
+                if chat_line_map[0] > msg_index:
                     break
                 ranges = chat_line_map[5]
                 if not ranges or not ranges[4]:
@@ -4936,10 +4937,15 @@ class Endcord:
         return None, None, None, None, None
 
 
+    def is_bottom(self):
+        """Check of this is chat bottom"""
+        return self.get_chat_last_message_id() == self.last_message_id
+
+
     def go_bottom(self):
         """Go to chat bottom"""
         self.tui.scroll_bot()
-        if self.get_chat_last_message_id() != self.last_message_id:
+        if not self.is_bottom():
 
             # load from cache
             from_cache, _ = self.load_from_channel_cache(self.active_channel["channel_id"])
@@ -5212,7 +5218,7 @@ class Endcord:
         """Add message to chat as pending"""
         if not self.show_pending_messages:
             return
-        if self.get_chat_last_message_id() != self.last_message_id:
+        if not self.is_bottom():
             return
 
         # build embeds/attachments
@@ -9270,10 +9276,12 @@ class Endcord:
                 self.tui.tree_select_active()
             else:
                 self.chat.insert(0, "Select channel to load messages")
-                self.tui.update_chat(self.chat, [[[self.colors[0]]]] * len(self.chat))
+                self.chat.insert(0, "For documentation: press Ctrl+/, type 'help' and press Enter, then click on 'Basic Usage'")
+                self.tui.update_chat(self.chat, [[[18]]] + [[[self.colors[0]]]] * len(self.chat))
         else:
             self.chat.insert(0, "Select channel to load messages")
-            self.tui.update_chat(self.chat, [[[self.colors[0]]]] * len(self.chat))
+            self.chat.insert(0, "For documentation: press Ctrl+/, type 'help' and press Enter, then click on 'Basic Usage'")
+            self.tui.update_chat(self.chat, [[[18]]] + [[[self.colors[0]]]] * len(self.chat))
         self.preloaded = False
         self.need_preload = False
 
@@ -9720,7 +9728,7 @@ class Endcord:
 
             # check if new chat chunks needs to be downloaded in any direction
             if not self.forum and self.messages:
-                if (selected_line == 0 or text_index == 0) and self.get_chat_last_message_id() != self.last_message_id:
+                if (selected_line == 0 or text_index == 0) and not self.is_bottom():
                     self.get_chat_chunk(past=False, scroll=not (text_index == 0 and selected_line <= 2))
                 elif (selected_line >= len(self.chat) - 1 or self.tui.get_chat_scrolled_top()) and not self.chat_end:
                     self.get_chat_chunk(past=True, scroll=self.tui.get_chat_scrolled_top())

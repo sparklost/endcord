@@ -31,9 +31,9 @@ Any third party endcord forks may add features that can lead to account ban, cau
 - Login with email, MFA, QR code, or paste token
 - Voice calls
     - Audio noise suppression with RNNoise
-    - View video throug mpv
+    - View video through mpv
     - Stream video from any source (camera, usb, screen/window share)
-    - Set volues per-user or mute them
+    - Set volumes per-user or mute them
     - Customizable video properties
     - Global push-to-talk (Linux X11/Wayland and Windows)
 - Desktop notifications
@@ -65,7 +65,7 @@ Any third party endcord forks may add features that can lead to account ban, cau
 - Search, preview and send gifs
 - Record and send voice messages
 - `s/old/new` replacement with extended regex
-- Unlimited chat scrolling
+- Unlimited chat scrolling and (clickable) scrollbars with markers
 - Keep deleted messages (OFF by default)
 - Highlight messages with mentions
 - Show who is typing and send 'typing' (ON by default)

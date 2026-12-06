@@ -192,7 +192,7 @@ except ImportError:
 class TUI():
     """Methods used to draw terminal user interface"""
 
-    def __init__(self, screen, config, keybindings, command_bindings, draw_tree, draw_member_list):
+    def __init__(self, app, screen, config, keybindings, command_bindings, draw_tree, draw_member_list):
         self.spellchecker = peripherals.SpellCheck(
             config["aspell_mode"],
             config["aspell_lang"],
@@ -232,6 +232,7 @@ class TUI():
         screen.clear()
         self.screen = screen
         self.extensions = []
+        self.app = app
 
         # colors
         self.last_free_id = 1   # last free color pair id
@@ -278,6 +279,7 @@ class TUI():
                 self.init_pair((i, config["color_chat_mention"][1]), force_id=6500+i)
         self.default_color = 255
         self.tree_unread_inherit_color = config["color_tree_unseen"][0] == -2 and config["color_tree_unseen"][1] == -2
+        self.mention_base_id = None
         self.role_color_start_id = self.last_free_id   # starting id for role colors
 
         # load config
@@ -314,6 +316,7 @@ class TUI():
         self.vim_mode = config["vim_mode"]
         self.swap_assist = config["assist_swap_binding"]
         self.assist_stop_space = config["assist_stop_space"]
+        self.scrollbar_marker = config["scrollbar_marker"]
 
         # switch thin cursor
         self.bar_cursor = config["cursor_bar"] and (sys.platform != "win32" or uses_gtkcurses)
@@ -1617,6 +1620,7 @@ class TUI():
                 thumb_size = 0
                 thumb_pos = 0
                 thumb_pos_half = 0
+                thumb_top = 0
             else:
                 thumb_size = max(2, h * h // total_lines)
                 max_pos = h - thumb_size
@@ -1624,8 +1628,10 @@ class TUI():
                 if self.scrollbar_char == "┃":
                     max_pos_half = max_pos * 2   # double resolution
                     thumb_pos_half = max(0, min(max_pos_half, max_pos_half - int(self.chat_index * max_pos_half / max_index)))
+                    thumb_top = thumb_pos_half // 2
                 else:
                     thumb_pos = max(0, min(max_pos, max_pos - int(self.chat_index * max_pos / max_index)))
+                    thumb_top = thumb_pos
 
             try:
                 # draw thumb and border
@@ -1642,11 +1648,49 @@ class TUI():
                         for rel_y in range(thumb_size):
                             self.screen.addch(y + rel_y + thumb_pos, abs_x, self.scrollbar_char, curses.color_pair(self.default_color))
 
+                def draw_marker(line_index, color_id):
+                    row = h - 1 - line_index * h // total_lines
+                    if not thumb_top <= row <= thumb_top + thumb_size:
+                        self.screen.addstr(y + row, abs_x, "├", curses.color_pair(color_id))
+
+                # draw markers
+                if self.scrollbar_marker and thumb_size > 0:
+                    for num, line in enumerate(self.chat_format):
+                        color_id = line[0][0]
+                        if color_id == self.mention_base_id:    # mention
+                            color_id = 19
+                        elif color_id == 8:   # unreads line
+                            pass
+                        else:
+                            continue
+                        draw_marker(num, color_id)
+                    if self.chat_selected >= 0 and (self.chat_selected - self.chat_index >= h):   # selected line
+                        draw_marker(self.chat_selected, self.default_color)
+                    if self.chat_selected >= 0:   # replied and replying messages
+                        try:
+                            message_index = self.app.chat_map[self.chat_selected][0]
+                            message = self.app.messages[message_index]
+                            ref_id = message.get("referenced_message")["id"]
+                            if int(ref_id) >= int(self.app.messages[-1]["id"]):
+                                replied_line = None
+                                for num_m in range(message_index, len(self.app.messages)):
+                                    if self.app.messages[num_m]["id"] == ref_id:
+                                        replied_line = self.app.msg_to_lines(num_m)
+                                        break
+                                if replied_line:
+                                    draw_marker(replied_line, 18)
+                        except Exception:
+                            return
+
                 # draw corners
                 if self.win_subtitle_line:
                     self.screen.addstr(y - 1, abs_x, "┤", curses.color_pair(self.default_color))
                 else:
                     self.screen.addstr(y - 1, abs_x, self.corner_ur, curses.color_pair(self.default_color))
+
+                # draw no chat bottom marker
+                if not self.app.is_bottom():
+                    self.screen.addstr(y + h - 1, abs_x, "╵", 20 if self.unread_count else curses.color_pair(self.default_color))
 
                 # it errors when drawing in bottom-right cell, but still draws it
                 self.screen.addstr(y + h, abs_x, self.corner_dr, curses.color_pair(self.default_color))
@@ -2420,6 +2464,7 @@ class TUI():
                 format_codes.append([pair_id, *color[3:]])
             color_codes.append(format_codes)
         self.role_color_start_id = self.last_free_id
+        self.mention_base_id = color_codes[10][0][0]
         return color_codes
 
 

@@ -149,6 +149,7 @@ theme = {
     "vim_mode_strings": ["[--NORMAL--]", "[--INSERT--]"],
     "quote_character": "║",
     "scrollbar_character": "┃",
+    "scrollbar_marker": "├",
     "reactions_separator": " ",
     "tabs_separator": "|",
     "chat_date_separator": "─",

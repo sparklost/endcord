@@ -1303,7 +1303,7 @@ def command_string(text):
     elif text_lower.startswith("color_palette"):
         cmd_type = 92
         cmd_args = {"ui": 6}
-    elif text_lower.startswith("documentation"):
+    elif text_lower.startswith("documentation") or text_lower.startswith("help"):
         cmd_type = 92
         cmd_args = {"ui": 7}
 

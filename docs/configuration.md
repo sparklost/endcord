@@ -366,6 +366,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     A character that is prefixed to each line of single or multiline quote.
 - `scrollbar_character = "┃"`  
     A character used to draw scrollbar on the right side of the chat.
+- `scrollbar_marker = "├"`  
+    A character used to draw markers in scrollber. Set to `None` to disable.
 - `reactions_separator = " "`  
     A string placed between two reactions.
 - `tabs_separator = "|"`  

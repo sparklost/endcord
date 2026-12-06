@@ -145,12 +145,6 @@ This will bring up spelling assist. Navigate it with Up/Down arrows and press en
 First option will instead add this word to personal aspell dictionary, it can be found in endcord config dir, and easily edited with text editor.  
 Alternatively while spelling assist is active press any num key (0-9) to insert word with that index (0 will add to dictionary).  
 
-### Redraw
-If UI ever gets messed up, redraw it with command: press `Ctrl+/` then type `redraw`, and press `Enter` to execute it.
-
-### Terminal size
-Recommended terminal size for proper viewing is minimum 120 columns and 32 rows, for default theme.
-
 ### RPC
 For now RPC only supports Rich Presence over IPC, which means no subscriptions, join requests, lobby, etc.
 Because of this, some apps may not connect, misbehave or even error. If that happens, disable RPC in config.
@@ -160,6 +154,15 @@ If this happens, more info about what is going on can be found in log, when endc
 Game detection service is ON by default and can be disabled in config.
 Occasionally, it will download ~10MB json file, clean it up, and save it as ~1MB file. When this happens there will be small spike in CPU usage at startup.
 Games can be blacklisted using `game_detection_blacklist` command.
+
+### Scrollbar markers
+Scrollbar features various colored markers to indicate different things:
+- White line - position of selected line in the chat buffer (when line is outside of current view)
+- Orange line - positions of messages mentioning current user (@mention/@role/reply)
+- Green line - position of message that currently selected message is replying to
+- Red line - position of unreads separator line
+- Gap at the bottom - chat is scrolled so far up that chat bottom is no longer in current chat buffer
+- Red tip of at the gap - there are unread messages outside of the current chat buffer
 
 ### Theming
 Custom theme path can be provided with `-c [PATH_TO_THEME]` flag or in `config.ini`.

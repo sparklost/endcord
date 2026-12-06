@@ -9,6 +9,8 @@ Add reminders
 Add bookmarks
 Add system sound recording option to voice call
 Add stream calls (mix mic and system with toggles)
+Draw extra line and extra window at the same time
+Open call list at start of the call
 
 CORE HARD:
 Add option to select individual message
