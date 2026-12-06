@@ -16,7 +16,7 @@ HEADER_FULL = f"""{HEADER_LINE.strip()}
 
 """
 extensions_white = [".py", ".pyx"]
-extensions_black = [".pyc", "pb2.py", "endcord/wide_ranges.py", "xterm256.py", "setup.py", "acs.py"]
+extensions_black = [".pyc", "pb2.py", "endcord/wide_ranges.py", "setup.py", "acs.py"]
 
 
 def get_file_list():

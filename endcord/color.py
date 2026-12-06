@@ -5,9 +5,32 @@
 import curses
 import sys
 
-from endcord import xterm256
+SYSTEM_COLORS = (
+    (0, 0, 0), (128, 0, 0), (0, 128, 0), (128, 128, 0),
+    (0, 0, 128), (128, 0, 128), (0, 128, 128), (192, 192, 192),
+    (128, 128, 128), (255, 0, 0), (0, 255, 0), (255, 255, 0),
+    (0, 0, 255), (255, 0, 255), (0, 255, 255), (255, 255, 255),
+)
+CUBE_LEVELS = (0, 95, 135, 175, 215, 255)
 
-colors = xterm256.colors
+
+def xterm_to_rgb(x):
+    """Convert xterm256 color code to rgb tuple"""
+    if x < 16:
+        return SYSTEM_COLORS[x]
+    if x < 232:
+        x -= 16
+        return (CUBE_LEVELS[x // 36], CUBE_LEVELS[(x // 6) % 6], CUBE_LEVELS[x % 6])
+    gray = 8 + (x - 232) * 10
+    return (gray, gray, gray)
+
+
+# colors is a tuple of rgb tuples, where index is 8bit ANSI color code
+# palette is a flat tuple of rgb values
+# palette_short is palette without first 16 colors, used in pillow's putpalette
+colors = tuple(xterm_to_rgb(x) for x in range(256))
+palette = tuple(channel for color in colors for channel in color)
+palette_short = palette[16*3:]
 
 
 def argmin(values):

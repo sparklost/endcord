@@ -195,11 +195,14 @@ def main(args):
         else:
             curses.wrapper(endcord, config_data, keybindings, command_bindings, profiles, VERSION)
         if hasattr(app, "target_profile"):
-            cmd = utils.get_executable()
-            cmd = utils.remove_args(cmd, "-a", "--manager", "-p", "--profile")
+            cmd = utils.remove_args(utils.get_executable(), "-a", "--manager", "-p", "--profile")
             os.execvp(cmd[0], cmd + ["--profile", app.target_profile])
     except curses.error as e:
-        if str(e) != "endwin() returned ERR":
+        if str(e) == "endwin() returned ERR":
+            if hasattr(app, "target_profile"):
+                cmd = utils.remove_args(utils.get_executable(), "-a", "--manager", "-p", "--profile")
+                os.execvp(cmd[0], cmd + ["--profile", app.target_profile])
+        else:
             logger.error(traceback.format_exc())
             print("Curses error, see log for more info", file=sys.stderr)
             utils.wait_term()

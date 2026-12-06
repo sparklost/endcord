@@ -33,8 +33,8 @@ except (AssertionError, RuntimeError):
     have_soundcard = False
 
 # like this so build.by can switch terminal_utils with gtkcurses
+from endcord import color
 from endcord import terminal_utils as terminal_utils
-from endcord import xterm256
 
 BASE_SOUND_GAIN = 1.0
 ESC = "\x1b"
@@ -92,10 +92,10 @@ def img_to_term(img, img_gray, bg_color, ascii_palette, ascii_palette_len, scree
         # image columns
         for x in range(img_width):
             gray_val = pixels_gray[x, y]
-            color = pixels[x, y] + 16
+            color_val = pixels[x, y] + 16
             if color != current_fg:
-                line_parts.append(f"{ESC}[38;5;{color}m")
-                current_fg = color
+                line_parts.append(f"{ESC}[38;5;{color_val}m")
+                current_fg = color_val
             line_parts.append(ascii_palette[(gray_val * ascii_palette_len) // 255])
 
         # right padding
@@ -267,7 +267,7 @@ class TerminalMedia():
         if external:
             signal.signal(signal.SIGINT, self.sigint_handler)
         self.ascii_palette_len = len(self.ascii_palette) - 1
-        self.xterm_256_palette = xterm256.palette_short
+        self.xterm_256_palette = color.palette_short
         self.run = False
         self.playing = False
         self.ended = False

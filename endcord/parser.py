@@ -543,7 +543,7 @@ def command_string(text):
         cmd_type = 4
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -553,7 +553,7 @@ def command_string(text):
         cmd_type = 5
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -563,7 +563,7 @@ def command_string(text):
         cmd_type = 6
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -592,7 +592,7 @@ def command_string(text):
         cmd_type = 10
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -664,7 +664,7 @@ def command_string(text):
         cmd_type = 19
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -791,7 +791,7 @@ def command_string(text):
         cmd_type = 34
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             cmd_type = 0
@@ -812,7 +812,7 @@ def command_string(text):
         cmd_type = 37
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except ValueError:
             name = text.split(" ")[1]
@@ -827,7 +827,7 @@ def command_string(text):
         forum = False
         match = re.search(match_string_select, text_lower)
         if match:
-            num = match.group(1)
+            num = max(match.group(1) - 1, 0)
             string = match.group(2)
             cmd_args = {"num": num, "text": string}
         else:
@@ -1018,7 +1018,7 @@ def command_string(text):
     elif text_lower.startswith("view_emoji"):
         cmd_type = 57
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             name = text[11:].strip(" ")
@@ -1103,7 +1103,7 @@ def command_string(text):
         cmd_type = 64
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -1230,7 +1230,7 @@ def command_string(text):
     elif text_lower.startswith("switch_profile"):
         cmd_type = 83
         try:
-            cmd_args = {"value": int(text[15:])}
+            cmd_args = {"value": max(int(text[15:]) - 1, 0)}
         except ValueError:
             cmd_args = {"value": text[15:].strip()}
 
@@ -1249,7 +1249,7 @@ def command_string(text):
         cmd_type = 85
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass
@@ -1312,7 +1312,7 @@ def command_string(text):
         cmd_type = 93
         forum = False
         try:
-            num = int(text.split(" ")[1])
+            num = max(int(text.split(" ")[1]) - 1, 0)
             cmd_args = {"num": num}
         except (IndexError, ValueError):
             pass

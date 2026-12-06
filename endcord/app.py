@@ -267,6 +267,7 @@ class Endcord:
         # preload chat for faster startup
         self.preloaded = False
         self.need_preload = True
+        self.messages = []
         threading.Thread(target=self.preload_chat, daemon=True).start()
         self.gateway = gateway.Gateway(
             self.token,
@@ -1927,17 +1928,24 @@ class Endcord:
             elif action == 10:
                 self.restore_input_text = (input_text, "standard")
                 msg_index = self.lines_to_msg(chat_sel)
+                if chat_sel and not self.messages:   # blank chat: about / log viewer
+                    if self.chat_map[chat_sel] and self.chat_map[chat_sel][5] and self.chat_map[chat_sel][5][0]:
+                        url = self.chat_map[chat_sel][5][0][0][2]
+                        if isinstance(url, str):
+                            webbrowser.open(url, new=0, autoraise=True)
+                    continue
                 if msg_index is None:
                     continue
                 line_urls, inline_images, message_urls = self.get_urls_from_chat(chat_sel, msg_index)
-                selected_urls = inline_images or [url for url, _ in line_urls]
+                urls = [url for url, _ in message_urls]
+                selected_urls = [url for url, _ in line_urls] or inline_images
                 if len(selected_urls) == 1:
                     selected_url = self.refresh_attachment_url(selected_urls[0])
                     webbrowser.open(selected_url, new=0, autoraise=True)
                 elif selected_urls:
                     self.ignore_typing = True
                     self.downloading_file = {
-                        "urls": selected_urls,
+                        "urls": selected_urls or urls,
                         "web": True,
                         "open": False,
                     }
@@ -1947,10 +1955,12 @@ class Endcord:
                 else:
                     self.restore_input_text = (input_text, "standard")
 
-            # view media
+            # play
             elif action == 17:
                 self.restore_input_text = (input_text, "standard")
                 msg_index = self.lines_to_msg(chat_sel)
+                if chat_sel and not self.messages:   # blank chat: about / log viewer
+                    continue
                 if msg_index is None:
                     continue
                 line_urls, inline_images, message_urls = self.get_urls_from_chat(chat_sel, msg_index)
@@ -2988,7 +2998,7 @@ class Endcord:
                     urls = self.downloading_file["urls"]
                     if self.downloading_file["web"] and self.downloading_file["open"]:   # both true means its "copy to clipboard"
                         try:
-                            num = max(int(input_text), 0)
+                            num = max(int(input_text)-1, 0)
                             if num < len(urls):
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], False, False, False, True)))
                                 self.download_threads[-1].start()
@@ -2996,7 +3006,7 @@ class Endcord:
                             pass
                     if self.downloading_file["web"]:
                         try:
-                            num = max(int(input_text), 0)
+                            num = max(int(input_text)-1, 0)
                             if num <= len(urls):
                                 url = self.refresh_attachment_url(urls[num])
                                 if self.downloading_file["web"] == 1:
@@ -3007,7 +3017,7 @@ class Endcord:
                             pass
                     elif self.downloading_file["open"]:
                         try:
-                            num = max(int(input_text), 0)
+                            num = max(int(input_text)-1, 0)
                             if num < len(urls):
                                 open_type = self.downloading_file["open"]
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], False, open_type)))
@@ -3016,7 +3026,7 @@ class Endcord:
                             pass
                     else:
                         try:
-                            num = max(int(input_text), 0)
+                            num = max(int(input_text)-1, 0)
                             if num < len(urls):
                                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(urls[num], )))
                                 self.download_threads[-1].start()
@@ -3364,7 +3374,7 @@ class Endcord:
             selected_urls = [url for url, is_embed in line_urls if is_embed] or inline_images
             if urls or selected_urls:
                 if selected_urls and (len(selected_urls) == 1 or select_num is not None):
-                    select_num = max(min(select_num, len(selected_urls)-1), 0)
+                    select_num = max(min(select_num, len(selected_urls)), 0) if select_num is not None else 0
                     self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(
                         selected_urls[select_num],
                         cmd_type == 4,
@@ -3400,7 +3410,7 @@ class Endcord:
             selected_urls = [url for url, _ in line_urls] or inline_images
             if urls or selected_urls:
                 if selected_urls and (len(selected_urls) == 1 or select_num is not None):
-                    select_num = max(min(select_num, len(selected_urls)-1), 0)
+                    select_num = max(min(select_num, len(selected_urls)), 0) if select_num is not None else 0
                     selected_url = self.refresh_attachment_url(selected_urls[select_num])
                     if cmd_type == 5:
                         webbrowser.open(selected_url, new=0, autoraise=True)
@@ -3429,7 +3439,7 @@ class Endcord:
             if not selected_urls:
                 selected_urls = [url for url, is_embed in message_urls if is_embed and self.get_embed_type(msg_index, url) == "media"]
             if selected_urls and (len(selected_urls) == 1 or select_num is not None):
-                select_num = max(min(select_num, len(selected_urls)-1), 0)
+                select_num = max(min(select_num, len(selected_urls)), 0) if select_num is not None else 0
                 open_type = 2 if cmd_type == 85 else True
                 self.download_threads.append(threading.Thread(target=self.download_file, daemon=True, args=(selected_urls[select_num], False, open_type)))
                 self.download_threads[-1].start()
@@ -3604,7 +3614,7 @@ class Endcord:
             if len(channels) == 1 or (channels and select_num is not None):
                 if select_num is None:
                     select_num = 0
-                select_num = max(min(select_num-1, len(channels)-1), 0)
+                select_num = max(min(select_num, len(channels)-1), 0)
                 object_id = channels[select_num]
                 parts = object_id.split("/")   # channel, guild/channel or guild/channel/message
                 message_id = parts[2] if len(parts) == 3 else None
@@ -5123,9 +5133,10 @@ class Endcord:
                 line_urls = [(url[2], url[3] if len(url) > 3 else False) for url in line_map[5][0]]
             if line_map[5][5]:
                 embed = self.messages[msg_index]["embeds"][line_map[5][5][2]]
-                if embed["type"] in ("article", "rich"):
+                if embed["type"] in ("article", "rich", "link") and embed.get("proxy_url"):
                     inline_images = [embed["proxy_url"] or embed["main_url"]]
-                inline_images = [embed["main_url"] if not embed["url"].startswith("https://") else embed["url"]]
+                else:
+                    inline_images = [embed["main_url"] if not embed["url"].startswith("https://") else embed["url"]]
 
         message_urls = []
         for map_line in self.chat_map:

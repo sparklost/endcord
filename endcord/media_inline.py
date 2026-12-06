@@ -12,7 +12,7 @@ import time
 
 from PIL import Image, ImageEnhance
 
-from endcord import peripherals, xterm256
+from endcord import color, peripherals
 
 # like this so build.by can switch terminal_utils and gtkcurses
 from endcord import terminal_utils as terminal_utils
@@ -438,7 +438,7 @@ class InlineMedia:
                 img = img.convert("RGB")
             else:
                 img_palette = Image.new("P", (16, 16))
-                img_palette.putpalette(xterm256.palette_short)
+                img_palette.putpalette(color.palette_short)
                 img = img.quantize(palette=img_palette, dither=0)
             return self.img_to_term_block(img.tobytes(), -1, w, h, w, h*2)
 
@@ -448,7 +448,7 @@ class InlineMedia:
             sat = ImageEnhance.Color(img)
             img = sat.enhance(self.saturation)
         img_palette = Image.new("P", (16, 16))
-        img_palette.putpalette(xterm256.palette_short)
+        img_palette.putpalette(color.palette_short)
         img = img.quantize(palette=img_palette, dither=0)
         return img_to_term(img, img_gray, -1, self.ascii_palette, len(self.ascii_palette), w, h, w, h)
 
@@ -480,10 +480,10 @@ def img_to_term(img, img_gray, bg_color, ascii_palette, ascii_palette_len, scree
         # image columns
         for x in range(img_width):
             gray_val = pixels_gray[x, y]
-            color = pixels[x, y] + 16
-            if color != current_fg:
-                line_parts.append(f"{ESC}[38;5;{color}m")
-                current_fg = color
+            color_val = pixels[x, y] + 16
+            if color_val != current_fg:
+                line_parts.append(f"{ESC}[38;5;{color_val}m")
+                current_fg = color_val
             line_parts.append(ascii_palette[(gray_val * ascii_palette_len) // 255])
 
         # right padding

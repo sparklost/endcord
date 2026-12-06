@@ -278,7 +278,7 @@ keybindings = {
     "goto_reply": ("C-g", 8),
     "download": ("C-l", 9),
     "upload": ("C-u", 13),
-    "browser": ("C-o", 10),
+    "open_link": ("C-o", 10),
     "play": ("C-w", 17),
     "spoil": ("M-s", 18),
     "search": ("C-f", 29),

@@ -78,12 +78,7 @@ TRAY_ICON_NORMAL = None
 TRAY_ICON_UNREAD = None
 TRAY_ICON_MENTION = None
 DEFAULT_PAIR = ((255, 255, 255), (0, 0, 0))
-SYSTEM_COLORS = (
-    (0, 0, 0), (128, 0, 0), (0, 128, 0), (128, 128, 0),
-    (0, 0, 128), (128, 0, 128), (0, 128, 128), (192, 192, 192),
-    (128, 128, 128), (255, 0, 0), (0, 255, 0), (255, 255, 0),
-    (0, 0, 255), (255, 0, 255), (0, 255, 255), (255, 255, 255),
-)
+SYSTEM_COLORS = color.SYSTEM_COLORS
 
 try:
     import __main__
@@ -224,19 +219,14 @@ def rgb_to_cairo(c):
 
 @lru_cache(maxsize=64)
 def xterm_to_rgb(x):
-    """Convert xterm256 color to RGB tuple"""
+    """Convert xterm256 color code to rgb tuple"""
     if x < 16:
         return SYSTEM_COLORS[x]
-    if 16 <= x <= 231:
+    if x < 232:
         x -= 16
-        r = (x // 36) % 6
-        g = (x // 6) % 6
-        b = x % 6
-        return (r * 51, g * 51, b * 51)
-    if 232 <= x <= 255:
-        gray = 8 + (x - 232) * 10
-        return (gray, gray, gray)
-    return (0, 0, 0)
+        return (color.CUBE_LEVELS[x // 36], color.CUBE_LEVELS[(x // 6) % 6], color.CUBE_LEVELS[x % 6])
+    gray = 8 + (x - 232) * 10
+    return (gray, gray, gray)
 
 
 def binary_search(codepoint, ranges):

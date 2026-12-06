@@ -6,6 +6,7 @@ CORE EASY:
 Add inbox
 Add scheduled messages
 Add reminders
+Add bookmarks
 Add system sound recording option to voice call
 Add stream calls (mix mic and system with toggles)
 
