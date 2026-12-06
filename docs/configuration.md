@@ -401,8 +401,10 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     A single character used to draw thread pointer in tree drop down menus.
 - `tree_drop_down_forum = "◆"`  
     A single character used to draw forum pointer in tree drop down menus.
-- `tree_drop_down_folder = "+"`  
-    A single character used to draw folder pointer in tree drop down menus.
+- `tree_drop_down_folder_cls = "+"`  
+    A single character used to draw closed folder pointer in tree drop down menus.
+- `tree_drop_down_folder_opn = "-"`  
+    A single character used to draw open folder pointer in tree drop down menus.
 - `tree_drop_down_voice = "○"`  
     A single character used to draw voice channel pointer in tree drop down menus.
 - `tree_dm_status = "●"`  

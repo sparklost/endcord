@@ -105,7 +105,7 @@
 
 ### Push-To-Talk
 Global push-to-talk is disabled by default. set `oush_to_talk` keybinding to enable it.  
-Currently supported backends: Windows, Linux X11, Linux Wayland (only when endcord is installed with desktop file).  
+Currently supported backends: Windows, Linux X11, Linux Wayland.  
 Note: On wayland this will bring portal prompt for setting up a global hotkey.  
 
 ### OS specific keybindings

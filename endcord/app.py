@@ -6023,10 +6023,11 @@ class Endcord:
             self.voice_gateway.get_video_users(),
             self.state["volume_in"],
             self.state["volume_out"],
+            self.my_user_data["nick"] or self.my_user_data["global_name"] or self.my_user_data["username"],
             self.colors,
             self.tui.get_dimensions()[2][1],
         )
-        self.tui.draw_extra_window(extra_title, extra_body, extra_format, select=True, reset_scroll=reset)
+        self.tui.draw_extra_window(extra_title, extra_body, extra_format, select=False, reset_scroll=reset)
         self.extra_window_open = True
         self.voice_call_list_open = True
 

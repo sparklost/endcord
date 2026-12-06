@@ -308,6 +308,8 @@ class TUI():
         self.scrollbar_char = config["scrollbar_character"]
         self.fine_scrollbar = self.scrollbar_char == "┃" and config["color_scrollbar"] == [-1, -1]   # can be drawn at double resolution with this character
         self.hline = config["tree_drop_down_hline"]
+        self.dd_folder_cls = config["tree_drop_down_folder_cls"]
+        self.dd_folder_opn = config["tree_drop_down_folder_opn"]
         self.tab_spaces = int(config["tab_spaces"])
         self.vim_mode = config["vim_mode"]
         self.swap_assist = config["assist_swap_binding"]
@@ -1790,6 +1792,8 @@ class TUI():
                         color = curses.color_pair(25) | self.attrib_map[25]
                     elif code < 300:   # category
                         color = curses.color_pair(24) | self.attrib_map[24]
+                    elif code < 100:
+                        pass
                     if y == self.tree_selected - self.tree_index:   # selected
                         if second_digit == 2:   # selected mentioned
                             color = curses.color_pair(22) | self.attrib_map[22]
@@ -2670,31 +2674,35 @@ class TUI():
 
         # tree_select
         elif key == 502:
+            tree_code = self.tree_format[self.tree_selected_abs]
             # if selected tree entry is channel
-            if 300 <= self.tree_format[self.tree_selected_abs] <= 399:
+            if 300 <= tree_code <= 399:
                 # stop wait_input and return so new prompt can be loaded
                 return 4 if not mouse else None
             # if selected tree entry is dms drop down
             if self.tree_selected_abs == 0 and not switch:   # for dms
-                if (self.tree_format[self.tree_selected_abs] % 10):
+                if (tree_code % 10):
                     self.tree_format[self.tree_selected_abs] -= 1
                 else:
                     self.tree_format[self.tree_selected_abs] += 1
                 self.draw_tree()
             # if selected tree entry is guild drop-down
-            elif 100 <= self.tree_format[self.tree_selected_abs] <= 199 and not switch:
+            elif 100 <= tree_code <= 199 and not switch:
                 # this will trigger open_guild() in app.py that will update and expand tree
                 return 19
             # if selected tree entry is threads drop-down
-            elif 400 <= self.tree_format[self.tree_selected_abs] <= 599:
+            elif 400 <= tree_code <= 599:
                 # stop wait_input and return so new prompt can be loaded
                 return 4 if not mouse else None
-            # if selected tree entry is category drop-down
+            # if selected tree entry is category drop-down or folder
             elif self.tree_selected_abs >= 0 and not switch:
-                if (self.tree_format[self.tree_selected_abs] % 10):
+                if (tree_code % 10):
                     self.tree_format[self.tree_selected_abs] -= 1
                 else:
                     self.tree_format[self.tree_selected_abs] += 1
+                if tree_code < 100:   # folder
+                    sign = self.dd_folder_cls if (tree_code % 10) else self.dd_folder_opn
+                    self.tree[self.tree_selected_abs] = sign + self.tree[self.tree_selected_abs][1:]
                 self.draw_tree()
             self.tree_format_changed = True
 

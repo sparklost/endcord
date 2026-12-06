@@ -3126,7 +3126,7 @@ def generate_extra_line_call(call_participants, volume_in, volume_out, videos, r
     return shortened_str + right_text, line_format
 
 
-def generate_extra_window_call(call_participants, user_volumes, videos, volume_in, volume_out, colors, max_len):
+def generate_extra_window_call(call_participants, user_volumes, videos, volume_in, volume_out, my_name, colors, max_len):
     """Generate extra windows title and body as a list of voice call participants and their states"""
     title_line = "Voice call participants:"
     color_low = colors[8]
@@ -3134,11 +3134,13 @@ def generate_extra_window_call(call_participants, user_volumes, videos, volume_i
     body = []
     body_format = []
     me_muted = not volume_in
-    me_text = f"Me - {"muted" if me_muted else "unmuted"} (I:{(str(volume_in)+"%").center(4)} O:{(str(volume_out)+"%").center(4)})"
+    status_text = "muted" if me_muted else "unmuted"
+    me_text = (f"{my_name} - {status_text} (I:{(str(volume_in) + "%").center(4)} O:{(str(volume_out) + "%").center(4)})")
     body.append(me_text)
     body_format.append([
-        (color_low, 1 if me_muted else None, 5, 12 - 2 * me_muted),
-        (color_low, None, 13 - 2 * me_muted, len(me_text)),
+        (color_standout, None, 0, len(my_name)),
+        (color_low, 1 if me_muted else None, len(my_name) + 3, len(my_name) + 3 + len(status_text)),
+        (color_low, None, len(my_name) + 3 + len(status_text) + 1, len(me_text)),
     ])
     for participant in call_participants:
         user_id = participant["user_id"]
@@ -3911,7 +3913,8 @@ def generate_tree(dms, guilds, threads, read_state, guild_folders, activities, c
     dd_pointer = config["tree_drop_down_pointer"]
     dd_thread = config["tree_drop_down_thread"]
     dd_forum = config["tree_drop_down_forum"]
-    dd_folder = config["tree_drop_down_folder"]
+    dd_folder_cls = config["tree_drop_down_folder_cls"]
+    dd_folder_opn = config["tree_drop_down_folder_opn"]
     voice_char = config["tree_drop_down_voice"]
     dm_status_char = config["tree_dm_status"]
     show_folders = config["tree_show_folders"]
@@ -4036,8 +4039,9 @@ def generate_tree(dms, guilds, threads, read_state, guild_folders, activities, c
         if "folder" in guild:
             if "name" in guild:
                 in_folder = guild["id"]
-                tree.append(f"{dd_folder} {guild["name"]}")
-                tree_format.append(int(guild["id"] not in collapsed))
+                is_collapsed = guild["id"] in collapsed
+                tree.append(f"{dd_folder_cls if is_collapsed else dd_folder_opn} {guild["name"]}")
+                tree_format.append(int(not is_collapsed))
                 tree_metadata.append({
                     "id": guild["id"],
                     "type": -2,
