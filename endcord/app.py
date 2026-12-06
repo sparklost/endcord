@@ -301,6 +301,7 @@ class Endcord:
         color_code = self.colors[6]
         self.colors = self.tui.init_colors(self.colors)
         self.colors_formatted = self.tui.init_colors_formatted(self.colors_formatted, self.default_msg_alt_color)
+        self.colors_vim = self.tui.init_colors(config["color_vim_mode_strings"]) if self.vim_mode else None
         if config["syntax_highlight"] and (shutil.which("source-highlight") or shutil.which("pygmentize")):
             token_colors = [color.parse_color(x) for x in config["syntax_token_colors"]]
             self.colors_code = self.tui.init_colors_code(token_colors, color_code)
@@ -7224,6 +7225,7 @@ class Endcord:
         unread_count = min(max(unread_count, -999), 999)
         slowmode = self.slowmode_times.get(self.active_channel["channel_id"])
         vim_mode = self.vim_mode_strings[int(self.tui.insert_mode)] if self.vim_mode else None
+        vim_color = self.colors_vim[int(self.tui.insert_mode)] if self.vim_mode else None
 
         if status:
             if self.format_status_line_r:
@@ -7245,6 +7247,7 @@ class Endcord:
                     keyb_chain=self.tui.keybinding_chain,
                     slowmode=slowmode,
                     vim_mode=vim_mode,
+                    vim_color=vim_color,
                     limit_typing=self.limit_typing,
                     fun=self.fun,
                 )
@@ -7269,6 +7272,7 @@ class Endcord:
                 keyb_chain=self.tui.keybinding_chain,
                 slowmode=slowmode,
                 vim_mode=vim_mode,
+                vim_color=vim_color,
                 limit_typing=self.limit_typing,
                 fun=self.fun,
             )
@@ -7294,6 +7298,7 @@ class Endcord:
                     keyb_chain=self.tui.keybinding_chain,
                     slowmode=slowmode,
                     vim_mode=vim_mode,
+                    vim_color=vim_color,
                     limit_typing=self.limit_typing,
                     fun=self.fun,
                 )
@@ -7319,6 +7324,7 @@ class Endcord:
                     keyb_chain=self.tui.keybinding_chain,
                     slowmode=slowmode,
                     vim_mode=vim_mode,
+                    vim_color=vim_color,
                     limit_typing=self.limit_typing,
                     fun=self.fun,
                 )
@@ -7344,6 +7350,7 @@ class Endcord:
                     keyb_chain=self.tui.keybinding_chain,
                     slowmode=slowmode,
                     vim_mode=vim_mode,
+                    vim_color=vim_color,
                     limit_typing=self.limit_typing,
                     fun=self.fun,
                 )
@@ -7375,6 +7382,7 @@ class Endcord:
                     keyb_chain=self.tui.keybinding_chain,
                     slowmode=slowmode,
                     vim_mode=vim_mode,
+                    vim_color=vim_color,
                     limit_typing=self.limit_typing,
                     fun=self.fun,
                 )

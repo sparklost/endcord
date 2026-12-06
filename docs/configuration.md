@@ -360,7 +360,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
  - `app_string = "- (%app)"`  
     A string that replaces `%app` in the message format when the message is sent from app or webhook.
 - `vim_mode_strings = ["[--NORMAL--]", "[--INSERT--]"]`  
-    A list of two strings used in `%vim_mode`. First is normal mode, second is insert mode.
+    A list of two strings used in `%vim_mode`. First is normal mode, second is insert mode.  
+    Colors can be changed with `color_vim_mode_strings` theme option.
 - `quote_character = "║"`  
     A character that is prefixed to each line of single or multiline quote.
 - `scrollbar_character = "┃"`  
@@ -499,10 +500,13 @@ Every next list has additional `start` and `end`- indexes on a line where color 
     Base color for input line.
 - `color_cursor = [233, 255]`  
     Color for cursor in input line.
-- `color_scrollbar = [-1, -1]`
-    Color for scrollbars.
 - `color_misspelled = [222, -1]`  
     Color for misspelled words in input line.
+- `color_scrollbar = [-1, -1]`
+    Color for scrollbars.
+- `color_vim_mode_strings = [[-1, -1], [208, -1]]`  
+    A list of two colors used in `%vim_mode`. First is normal mode, second is insert mode.  
+    Text can be changed with `vim_mode_strings` theme option.
 - `color_tree_default = [255, -1]`  
     Base color for tree components. No attribute.
 - `color_tree_category = [153, -1]`
