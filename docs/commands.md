@@ -22,9 +22,9 @@
     Show gif search prompt or perform gif search with provided string.
 - `upload` / `upload [path]`  
     Prompt for upload path, or provide it in command and start uploading.
-- `profile` / `profile <@[user_id]>`  
+- `profile_info` / `profile_info <@[user_id]>`  
     View profile info of user from currently selected message or specified user.
-- `channel` / `channel <#[channel_id]>`  
+- `channel_info` / `channel_info <#[channel_id]>`  
     View info of currently selected channel in tree or specified channel.
 - `summaries` / `summaries <#[channel_id]>`  
     View summaries of currently active channel or specified channel.
@@ -73,9 +73,9 @@
 - `pin_message`  
     Pin selected message to current channel.
 - `push_button [num/name]`  
-    Push button on interactive app message. Specify either button number or button name (case-insensitive).
+    Push button on interactive app message. Specify either button index or button name (case-insensitive).
 - `string_select [string]` / `string_select [num] [string]`  
-    Select a string on interactive app message. Strings are provided in assist window. Specify `[num]` if there are multiple string selects.
+    Select a string on interactive app message. Strings are provided in assist window. Specify index if there are multiple string selects.
 - `toggle_tab` / `toggle_tab <#[channel_id]>`  
     Toggle tabbed state for selected channel (in tree) or specified channel.
 - `switch_tab [num/next/prev]`  
@@ -171,7 +171,7 @@
     Everything after these flags is considered as message content.  
 - `redraw`  
     Redraw UI if it ever gets messed up.
-- `switch_profile [name/number]`  
+- `switch_profile [name/num]`  
     Switch to different local profile, as available in profile manager. Profiles will be shown in assist. Current session will be ended and new one will be initialized. Log will be cleaned because this completely restarts endcord.
 - `check_for_updates *open`  
     Check endcord and extensions for updates and optionally open github release for new endcord version.

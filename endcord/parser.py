@@ -602,16 +602,16 @@ def command_string(text):
         cmd_type = 11
         forum = False
 
-    # 12 - PROFILE
-    elif text_lower.startswith("profile"):
+    # 12 - PROFILE_INFO
+    elif text_lower.startswith("profile_info"):
         cmd_type = 12
         forum = False
         match = re.search(match_profile, text)
         if match:
             cmd_args = {"user_id": match.group(1)}
 
-    # 13 - CHANNEL
-    elif text_lower.startswith("channel"):
+    # 13 - CHANNEL_INFO
+    elif text_lower.startswith("channel_info"):
         cmd_type = 13
         close = False
         match = re.search(match_channel, text)

@@ -165,6 +165,7 @@ class Endcord:
         self.placeholder_images = bool(self.inline_media)   # for extensions
         self.premium_override_commands = []   # for extensions
         self.keep_avatars = False   # for extensions
+        self.bindings = keybindings
         self.command_bindings = command_bindings
 
         if not self.font_ratio:
@@ -3493,7 +3494,7 @@ class Endcord:
             self.thread_toggle_join(guild_id, channel_id, thread_id)
             self.update_tree()
 
-        elif cmd_type == 12:  # PROFILE
+        elif cmd_type == 12:  # PROFILE_INFO
             user_id = cmd_args.get("user_id", None)
             if not user_id:
                 msg_index = self.lines_to_msg(chat_sel)
@@ -3502,7 +3503,7 @@ class Endcord:
                 user_id = self.messages[msg_index]["user_id"]
             self.view_profile(user_id)
 
-        elif cmd_type == 13:   # CHANNEL
+        elif cmd_type == 13:   # CHANNEL_INFO
             channel_id = cmd_args.get("channel_id", None)
             if channel_id:
                 self.view_selected_channel(channel_id=channel_id)
@@ -3894,7 +3895,7 @@ class Endcord:
                 disabled = False
                 if "num" in cmd_args:
                     try:
-                        button = message["component_info"]["buttons"][int(cmd_args["num"])-1]
+                        button = message["component_info"]["buttons"][int(cmd_args["num"])]
                         custom_id = button["id"]
                         disabled = button["disabled"]
                     except IndexError:
@@ -3934,10 +3935,7 @@ class Endcord:
                 return
             message = self.messages[msg_index]
             if "component_info" in message and message["component_info"]["buttons"]:
-                if cmd_args["num"]:
-                    num = max(int(cmd_args["num"])-1, 0)
-                else:
-                    num = 0
+                num = max(int(cmd_args.get("num", 0)), 0)
                 custom_id = None
                 try:
                     string_select = message["component_info"]["string_selects"][num]
@@ -6621,10 +6619,10 @@ class Endcord:
                     limit=self.assist_limit,
                     score_cutoff=self.assist_score_cutoff,
                 )
-                self.assist_found, new_format = formatter.generate_command_assist(commands, self.command_bindings, self.colors, max_w)
+                self.assist_found, new_format = formatter.generate_command_assist(commands, self.bindings, self.command_bindings, self.colors, max_w)
                 extra_format.extend(new_format)
             else:
-                self.assist_found, new_format = formatter.generate_command_assist(COMMAND_ASSISTS, self.command_bindings, self.colors, max_w)
+                self.assist_found, new_format = formatter.generate_command_assist(COMMAND_ASSISTS, self.bindings, self.command_bindings, self.colors, max_w)
                 extra_format.extend(new_format)
 
         elif assist_type == 6:   # app commands

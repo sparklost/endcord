@@ -3665,12 +3665,12 @@ def generate_extra_window_stats(data, texts, colors, max_len):
     return title_line[:max_len], body, body_format
 
 
-def generate_command_assist(commands, bindings, colors, max_w):
+def generate_command_assist(commands, bindings, cmd_bindings, colors, max_w):
     """Add key bindings to command assist lines and generate their color format"""
     color_low = colors[8]
     color_standout = colors[9]
     keys = {}
-    for key, command in bindings.items():
+    for key, command in cmd_bindings.items():
         if " " not in command:   # skip commands with arguments
             keys.setdefault(command, key)
     assist_found = []
@@ -3680,6 +3680,9 @@ def generate_command_assist(commands, bindings, colors, max_w):
         line_format = [(color_standout, None, 0, len(name.split(" ", 1)[0]))]
         start = len(name) + 3
         key = keys.get(line[1])
+        if not key:
+            key = bindings.get(name)
+            key = ("C-c" if key[0] is None and key[1] == 34 else key[0]) if key and len(key) > 1 else None
         if key:
             end = start + len(key) + 2
             line = (f"{name} - ({key}) - {desc}", line[1])   # noqa
