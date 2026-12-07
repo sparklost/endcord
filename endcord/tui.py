@@ -1664,10 +1664,11 @@ class TUI():
                         else:
                             continue
                         draw_marker(num, color_id)
-                    if self.chat_selected >= 0 and (self.chat_selected - self.chat_index >= h):   # selected line
-                        draw_marker(self.chat_selected, self.default_color)
-                    if self.chat_selected >= 0:   # replied and replying messages
-                        try:
+                    if self.chat_selected >= 0:
+                        selected_abs_pos = self.chat_selected - self.chat_index
+                        if selected_abs_pos <= 0 or selected_abs_pos >= h:   # selected line
+                            draw_marker(self.chat_selected, self.default_color)
+                        try:   # replied and replying messages
                             message_index = self.app.chat_map[self.chat_selected][0]
                             message = self.app.messages[message_index]
                             ref_id = message.get("referenced_message")["id"]
