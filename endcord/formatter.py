@@ -1370,7 +1370,8 @@ class ChatGenerator:
         self.color_separator = [colors[5]]
         self.color_code = colors[6]
         self.color_standout = colors[7]
-        self.color_my_reaction = colors[7]
+        self.color_one_reaction = colors[10]
+        self.color_my_reaction = colors[11]
         self.color_chat_edited = colors_formatted[6][0]
         self.color_chat_url = colors_formatted[7][0][0]
         self.color_spoiler = colors_formatted[8][0][0]
@@ -2532,6 +2533,9 @@ class ChatGenerator:
                     if message["reactions"][idx]["me"] and not disable_formatting:
                         start = self.pre_reactions_len + offset + 1
                         chat_format[-1].append([self.color_my_reaction, start, start + len(reaction) + wide])
+                    else:
+                        start = self.pre_reactions_len + offset + 1
+                        chat_format[-1].append([self.color_one_reaction, start, start + len(reaction) + wide])
                     offset += len(self.reactions_separator) + len(reaction) + wide
                 chat_map.append((num, None, False, reactions_map, None, None))
                 first_reaction_line = False

@@ -483,8 +483,10 @@ Every next list has additional `start` and `end`- indexes on a line where color 
     Color for spoilers in message.
 - `color_chat_code = [250, 233]`  
     Color for code snippets and blocks.
+- `color_chat_one_reaction = [245, -1]`  
+    Color for one reaction in reactions line on message in the chat.
 - `color_chat_my_reaction = [153, 234]`  
-    Color for highlighting my reactions on message in the chat.
+    Color for highlighting my reactions in reactions line on message in the chat.
 - `color_status_line = [233, 255]`  
     Color for status line.
 - `color_extra_line = [233, 245]`  
