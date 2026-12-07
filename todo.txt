@@ -20,6 +20,7 @@ Add TUI video calls with call UI
 Add localization
 
 GTKCURSES:
+Add rgb support
 Add ascii/block inline images
 Add full inline media
 Add full/ascii/block media viewer (standalone popup player with UI)

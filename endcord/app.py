@@ -6790,7 +6790,7 @@ class Endcord:
             insert_string = self.assist_found[index][1]
             if input_text.startswith("+:") and start == 2 and insert_string.startswith("<:"):
                 insert_string = ":" + insert_string
-            if not self.emoji_as_text:
+            if not self.emoji_as_text and not input_text.startswith("+:"):
                 insert_string = utils.emojize(insert_string)
 
         elif self.assist_type == 4:   # sticker

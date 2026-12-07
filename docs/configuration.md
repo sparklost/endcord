@@ -445,7 +445,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 ### Colors and attributes
 Colors are part of the theme, configured as 2 or 3 values in a list: `[foreground, background, attribute]`  
 Foreground and background are ANSI color codes. To print all available colors with codes run: `endcord --colors`.  
-Colors can also be set as RGB like this `(0, 124, 255)`. Alternatively hex color code can be used too, make sure its in `"` quotes and is starting with `#.`  
+Colors can also be set as RGB like this `(0, 124, 255)`. Alternatively hex color code can be used too, make sure its in `"` quotes and is starting with `#`.  
 -1 is terminal default color (bg or fg individually). Set entire color pair to `None` to use terminal default fg and bg colors.  
 Attribute is optional string: `"b"/"bold"`, `"u"/"underline"`, `"i"/"italic"`
 Example: `[209, 234, "u"]` - 209 is foreground, 234 is background, "u" is underline.  
@@ -453,6 +453,7 @@ All colors starting with `color_format` are formatted like this:
 `[[fg, bg, attr], [fg, bg, attr, start, end], [...]...]`  
 First `[fg, bg, attr]` is base color for whole context. If `bg` is -1, `bg` from `color_chat_default` and `color_chat_mention` is used. Same for `fg`.  
 Every next list has additional `start` and `end`- indexes on a line where color is applied. If `bg` is -2, `bg` from base color is used. -1 is terminal default color. Same for `fg`.  
+
 - `color_default = [-1, -1]`  
     Base color formatting for text and UI. No attribute.
 - `color_green = [46, -1]`  
@@ -482,6 +483,8 @@ Every next list has additional `start` and `end`- indexes on a line where color 
     Color for spoilers in message.
 - `color_chat_code = [250, 233]`  
     Color for code snippets and blocks.
+- `color_chat_my_reaction = [153, 234]`  
+    Color for highlighting my reactions on message in the chat.
 - `color_status_line = [233, 255]`  
     Color for status line.
 - `color_extra_line = [233, 245]`  

@@ -1370,6 +1370,7 @@ class ChatGenerator:
         self.color_separator = [colors[5]]
         self.color_code = colors[6]
         self.color_standout = colors[7]
+        self.color_my_reaction = colors[7]
         self.color_chat_edited = colors_formatted[6][0]
         self.color_chat_url = colors_formatted[7][0][0]
         self.color_spoiler = colors_formatted[8][0][0]
@@ -2485,13 +2486,10 @@ class ChatGenerator:
                     emoji_str = emoji_name(reaction["emoji"])
                 else:
                     emoji_str = reaction["emoji"]
-                my_reaction = ""
-                if reaction["me"]:
-                    my_reaction = "*"
                 reactions.append(
                     self.format_one_reaction
                     .replace("%reaction", emoji_str)
-                    .replace("%count", f"{my_reaction}{reaction["count"]}"),
+                    .replace("%count", str(reaction["count"])),
                 )
             first_reaction_line = True
             extend_lines = self.smart_chat_lines and (full_chat[-1] if full_chat else "").lstrip(" ").startswith(self.tree_drop_down_intersect)
@@ -2519,9 +2517,9 @@ class ChatGenerator:
                 if disable_formatting:
                     chat_format.append([color_base])
                 elif mentioned:
-                    chat_format.append(self.color_mention_reactions)
+                    chat_format.append(list(self.color_mention_reactions))   # making copies
                 else:
-                    chat_format.append(self.color_reactions)
+                    chat_format.append(list(self.color_reactions))
                 reactions_map = []
                 offset = 0
                 for num_r, reaction in enumerate(reactions_this):
@@ -2531,6 +2529,9 @@ class ChatGenerator:
                     if not emoji_id:
                         emoji_id = message["reactions"][idx]["emoji"]
                     reactions_map.append([self.pre_reactions_len + offset+1, self.pre_reactions_len + offset + len(reaction) + wide, emoji_id])
+                    if message["reactions"][idx]["me"] and not disable_formatting:
+                        start = self.pre_reactions_len + offset + 1
+                        chat_format[-1].append([self.color_my_reaction, start, start + len(reaction) + wide])
                     offset += len(self.reactions_separator) + len(reaction) + wide
                 chat_map.append((num, None, False, reactions_map, None, None))
                 first_reaction_line = False
