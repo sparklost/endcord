@@ -1691,7 +1691,7 @@ class TUI():
 
                 # draw no chat bottom marker
                 if not self.app.is_bottom():
-                    self.screen.addstr(y + h - 1, abs_x, "╵", 20 if self.unread_count else curses.color_pair(self.default_color))
+                    self.screen.addstr(y + h - 1, abs_x, "╵", 20 if self.app.unread_count else curses.color_pair(self.default_color))
 
                 # it errors when drawing in bottom-right cell, but still draws it
                 self.screen.addstr(y + h, abs_x, self.corner_dr, curses.color_pair(self.default_color))

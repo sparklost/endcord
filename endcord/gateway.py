@@ -183,6 +183,7 @@ class Gateway():
         self.subscribed = []
         self.dms = []
         self.dms_id = []
+        self.dm_nicks = {}
         self.blocked = []
         self.my_roles = []
         self.guilds_changed = False
@@ -955,8 +956,14 @@ class Gateway():
                     time_log_string += f"    channel settings - {round((time.monotonic() - ready_time_mid) * 1000, 3)} ms\n"
                     ready_time_mid = time.monotonic()
                     for user in data["relationships"]:
+                        if user["nickname"]:
+                            self.dm_nicks[user["id"]] = user["nickname"]
                         if user["type"] == 2 or user.get("user_ignored"):
                             self.blocked.append(user["id"])
+                    for dm in self.dms:
+                        recipients = dm["recipients"]
+                        if len(recipients) == 1 and recipients[0]["id"] in self.dm_nicks:
+                            dm["name"] = self.dm_nicks[recipients[0]["id"]]
                     time_log_string += f"    blocked users - {round((time.monotonic() - ready_time_mid) * 1000, 3)} ms\n"
                     ready_time_mid = time.monotonic()
                     # get user settings
@@ -1846,6 +1853,21 @@ class Gateway():
                             self.guilds_changed = True
                             break
 
+                elif optext in ("RELATIONSHIP_ADD", "RELATIONSHIP_UPDATE"):
+                    user_id = data["id"]
+                    if data.get("nickname"):
+                        self.dm_nicks[user_id] = data["nickname"]
+                        for dm in self.dms:
+                            recipients = dm["recipients"]
+                            if len(recipients) == 1 and recipients[0]["id"] == user_id:
+                                dm["name"] = self.dm_nicks[recipients[0]["id"]]
+                        self.guilds_changed = True
+                    blocked = data["type"] == 2 or data.get("user_ignored")
+                    if blocked and user_id not in self.blocked:
+                        self.blocked.append(user_id)
+                    if not blocked and user_id in self.blocked:
+                        self.blocked.remove(user_id)
+
                 elif optext in ("GUILD_CREATE", "GUILD_UPDATE", "GUILD_DELETE"):
                     guild_id = data["id"]
                     if optext == "GUILD_CREATE":
@@ -2428,7 +2450,7 @@ class Gateway():
         1 - single person DM
         3 - group DM (name is not None)
         """
-        return self.dms, self.dms_id
+        return self.dms, self.dms_id, self.dm_nicks
 
 
     def get_guilds(self):

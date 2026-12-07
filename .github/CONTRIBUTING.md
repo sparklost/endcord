@@ -66,7 +66,7 @@ Open discord web or install discord-development
 Or regular discord: in `~/.config/discord/settings.json` put: `"DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING": true`  
 Open dev tools: `Ctrl+Shift+I`  
 Type: `allow pasting`  
-Paste code from [here](https://gist.github.com/MPThLee/3ccb554b9d882abc6313330e38e5dfaa?permalink_comment_id=5583182#gistcomment-5583182)  
+Paste code from [here](https://gist.github.com/MPThLee/3ccb554b9d882abc6313330e38e5dfaa?permalink_comment_id=6406212#gistcomment-6406212)  
 Go to discord settings, in developer options, logging tab, enable "Logging Gateway Events to Console"  
 In dev tools console select "Verbose" level (chrome and desktop client only)  
 

@@ -62,6 +62,8 @@ def find_collisions(bindings):
     collided = set()
     first_parts = set()
     for binding in bindings:
+        if binding is None:
+            continue
         if binding in seen:
             collided.add(binding)
         seen.add(binding)

@@ -864,12 +864,13 @@ class Endcord:
 
     def load_dms(self):
         """Load dms and remove spam"""
-        self.dms, self.dms_vis_id = self.gateway.get_dms()
+        self.dms, self.dms_vis_id, self.dm_nicks = self.gateway.get_dms()
         if self.hide_spam:
             for dm in self.dms:
                 if dm["is_spam"]:
                     self.dms_vis_id.remove(dm["id"])
                     self.dms.remove(dm)
+        self.formatter.set_dms(self.dm_nicks)
 
 
     def switch_channel(self, channel_id, guild_id, parent_hint=None, preload=False):
@@ -1118,6 +1119,7 @@ class Endcord:
         self.execute_extensions_methods("on_switch_channel_end")
 
         # update UI
+        self.formatter.set_is_dm(not bool(guild_id))
         if self.tui.inline_media and not uses_gtkcurses:   # new images will take time to download so clear everything
             self.tui.inline_media.clear_images(force=True)
         if not guild_id:   # no member list in dms
@@ -1854,6 +1856,8 @@ class Endcord:
             # edit
             elif action == 2 and self.messages:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -1869,6 +1873,8 @@ class Endcord:
             # delete
             elif action == 3 and self.messages:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -1899,6 +1905,8 @@ class Endcord:
             # go to replied message
             elif action == 8 and self.messages:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -1960,6 +1968,8 @@ class Endcord:
             # play
             elif action == 17:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if chat_sel and not self.messages:   # blank chat: about / log viewer
                     continue
@@ -1997,6 +2007,8 @@ class Endcord:
             # copy message to clipboard
             elif action == 12 and self.messages:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -2039,6 +2051,8 @@ class Endcord:
             # spoil
             elif action == 18:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -2106,6 +2120,8 @@ class Endcord:
             # view profile info
             elif action == 24:
                 self.restore_input_text = (input_text, "standard extra")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -2230,6 +2246,8 @@ class Endcord:
             # copy message link
             elif action == 31 and self.messages:
                 self.restore_input_text = (input_text, "standard")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -2267,6 +2285,8 @@ class Endcord:
             # react
             elif action == 36 and self.messages:
                 self.add_to_store(self.active_channel["channel_id"], input_text)
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
@@ -2284,6 +2304,8 @@ class Endcord:
             # show detailed reactions
             elif action == 37 and self.messages:
                 self.restore_input_text = (input_text, "standard extra")
+                if chat_sel < 0:
+                    continue
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue

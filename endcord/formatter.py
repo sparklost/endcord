@@ -1407,6 +1407,8 @@ class ChatGenerator:
         self.chat = []
         self.chat_format = []
         self.chat_map = []
+        self.dm_nicks = {}
+        self.is_dm = None
         # self.chat_lock = threading.Lock()   # enable if threads collide which is very unlikely
 
         self.tokenize_code = None
@@ -1498,6 +1500,16 @@ class ChatGenerator:
     def set_my_id(self, my_id):
         """If my_id is not available on init"""
         self.my_id = my_id
+
+
+    def set_dms(self, dm_nicks):
+        """Set dm data"""
+        self.dm_nicks = dm_nicks
+
+
+    def set_is_dm(self, is_dm):
+        """Set wether current channel is DM"""
+        self.is_dm = is_dm
 
 
     def generate_chat(self, messages, roles, channels, max_length, my_roles, member_roles, blocked, last_seen_msg, show_blocked, change_id=None, change_type=None):
@@ -1736,6 +1748,13 @@ class ChatGenerator:
 
         reply_color_format = color_base
 
+        # handle dm nicks
+        if self.is_dm and user_id != self.my_id:
+            nick = self.dm_nicks.get(user_id)
+            if nick:
+                message["username"] = nick
+                message["global_name"] = nick
+
         # handle blocked messages
         if self.blocked_mode and user_id in blocked and not show_blocked:
             if self.blocked_mode == 1:
@@ -1805,6 +1824,11 @@ class ChatGenerator:
             ref_message = message["referenced_message"].copy()
             if ref_message["id"]:
                 ref_user_id = ref_message["user_id"]
+                if self.is_dm and ref_user_id != self.my_id:
+                    nick = self.dm_nicks.get(ref_user_id)
+                    if nick:
+                        ref_message["username"] = nick
+                        ref_message["global_name"] = nick
                 if self.blocked_mode and ref_user_id in blocked and not show_blocked:
                     ref_message["username"] = "blocked"
                     ref_message["global_name"] = "blocked"
