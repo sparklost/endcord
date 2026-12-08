@@ -1,51 +1,49 @@
 ## Keybindings
 
 ### Tree
-- `Ctrl+Up/Down` - Navigating channel tree
-- `Ctrl+Space` - Expand selected categories and servers or enter selected channel
+- `Ctrl+Up/Down` - Move up/down in channel tree
+- `Ctrl+Space` - Collapse or expand category/server in tree or enter channel
 - `Alt+T` - Toggle channel tree visibility
-- `Alt+H` - Un/collapse channel with threads in tree
-- `Alt+J` - Join/leave selected thread in tree
-- `Alt+I` - View channel info (selected in tree)
-- `Alt+Shift+U` - Copy selected channel (in tree) URL to clipboard
-- `Shift+Up/Down` - Select prev/next server and collapse all other servers
+- `Alt+H` - Collapse or expand channel with threads in tree
+- `Alt+J` - Join or leave selected thread in tree
+- `Alt+I` - View selected channel info
+- `Ctrl+T` - Toggle tabbed state for selected channel in tree
 
 ### Input line
-- `Left/Right` - character left/right
-- `Ctrl+Left/Right` - word left/right
-- `HOME/END` - go to start/end of input line
-- `Shift+Left/Right` - select character left/right
-- `Ctrl+Shift+Left/Right` - select word left/right
-- `Shift+HOME/END` - select to start/end of input line
-- `Alt+[` / `Alt+]` - fix previous/next mispelled word
+- `Left/Right` - Move cursor one character left/right
+- `Ctrl+Left/Right` - Move cursor one word left/right
+- `Home/End` - Move cursor to start/end of input line
+- `Shift+Left/Right` - Select one character left/right
+- `Ctrl+Shift+Left/Right` - Select one word left/right
+- `Shift+Home/End` - Select to start/end of input lin
+- `Alt+[` / `Alt+]` - Fix previous/next mispelled word
 - `Ctrl+N` - Insert newline in input line (warning `Shift+Enter` doesn't work in terminals)
-- `Alt+Z` - Undo
-- `Alt+Shift+Z` - Redo
-- `Alt+A` - Select all
+- `Alt+Z` - Undo last input change
+- `Alt+Shift+Z` - Redo last undone input change
+- `Alt+A` - Select all text in input line
 - `Alt+C` - Copy selection in input line, otherwise copy selected message in the chat
-- `Alt+X` - Cut selection
+- `Alt+X` - Cut selected text in input line
 - `Ctrl+V` - Smart paste - paste text or file as attachment
 - `Ctrl+Backspace` - Delete word backwards
 - `Ctrl+Del` - Delete word forwards
 
 ### Chat
 - `Enter` - Send message
-- `Arrow-Up/Down` - Navigating messages / popup window if its open and setting `assist_swap_bindings = True`
+- `Arrow-Up/Down` - Navigate up/down in chat or popup window if its open and setting `assist_swap_bindings = True`
 - `Ctrl+R` - Reply to selected message
 - `Ctrl+E` - Edit selected message
 - `Ctrl+D` - Delete selected message
 - `Ctrl+P` - Toggle reply ping when replying
 - `Ctrl+B` - Scroll back to chat bottom
-- `Ctrl+G` - Go to replied message from selected message
+- `Ctrl+G` - Jump to replied message
 - `Ctrl+L` - Download selected attachment
-- `Ctrl+U` Upload attachments
+- `Ctrl+U` - Upload attachments
 - `Ctrl+O` - Open selected link in browser
 - `Ctrl+W` - View selected attachment (image, gif, video, audio) in media player
 - `Alt+S` - Reveal one spoiler in selected messages
 - `Ctrl+F` - Search messages in current server
-- `Alt+F` - Search gifs
-- `Alt+P` - View user profile (selected message)
-- `Alt+U` - Copy selected message URL to clipboard
+- `Alt+F` - Search GIFs
+- `Alt+P` - View user profile for selected message
 - `Alt+R` - Add reaction to selected message
 - `Alt+W` - Show reactions details for selected message
 - `Alt+N` - Show pinned messages in current channel
@@ -56,31 +54,27 @@
 - `Alt+>` - Next uploaded/uploading attachment
 
 ### Popup window
-- `Alt+Up/Down` - navigate in popup window / member list if open and no popup window / chat if popup window is open and setting `assist_swap_bindings = True`
-- `Alt+Enter` - select in popup window / member list
+- `Alt+Up/Down` - Navigate up/down in popup window, or member list if no popup window / chat if popup window is open and setting `assist_swap_bindings = True`
+- `Alt+Enter` - Select item in popup window / member list
 - `Alt+V` - Preview selected file in upload assist or when searching gif or attachments ready to send
-- `Ctrl+Y-Up/Down` - Resize popup window +/- 1
+
+### Media player controls
+- `escape` - quit
+- `Space` - Pause or resume media playback
+- `Z` - Replay media
+- `Left/Right` - Seek forward/backward in media
+- `Up/Down` - Increase/Decrease media volume
 
 ### Other
 - `Ctrl+/` - Open command palette
 - `Ctrl+X` - Cancel all downloads and uploads
 - `Alt+D` - Cycle user status (online/away/DnD/invisible)
-- `Alt+M` - Toggle member list
-- `Ctrl+T` - Toggle tabbed state for selected channel in tree
-- `Alt+NUM` - Switch to tab, `NUM` is 1-9 in number row, not numeric keypad!
-- `Alt+E` - Open external editor to type message in it
-- `Ctrl+K` - Open command palette and type `goto ` and show recent channels
-- `Alt+Left/Right` - Switch tabs incrementally (next/previous)
-- `Ctrl+C` - Quit
+- `Alt+M` - Toggle member list visibility
+- `Alt+NUM` - Switch to tab by number (1-9), `NUM` is 1-9 in number row, not numeric keypad!
+- `Alt+E` - Open external editor to write message
+- `Ctrl+C` - Quit application
 - `Enter` - Open selected post in forum
 - `Escape` - Close assist, exit command mode, cancel...
-
-### Media player controls
-- `escape` - quit
-- `Space` - pause
-- `Left/Right` - seek
-- `Up/Down` - volume
-- `Z` - replay
 
 ### Default command-bindings (macros)
 - `Alt+Left/Right` - Switch to previous/next tabbed channel
@@ -193,67 +187,69 @@ Special commands available only for command-bindings are documented in [Commands
 - `i` - Enter insert mode
 
 ### Tree
-- `K/J` - Navigating channel tree
-- `Space` - Expand selected categories and servers or enter selected channel
-- `W` - Un/collapse channel with threads in tree
-- `O` - Join/leave selected thread in tree
-- `I` - View channel info (selected in tree)
-- `C` - Copy selected channel (in tree) URL to clipboard
+- `K/J` - Move up/down in channel tree
+- `Space` - Collapse or expand category/server in tree or enter channel
+- `Unbound` - Toggle channel tree visibility
+- `W` - Collapse or expand channel with threads in tree
+- `O` - Join or leave selected thread in tree
+- `I` - View selected channel info
+- `t` - Toggle tabbed state for selected channel in tree
 
 ### Input line
-- `h/l` - character left/right
-- `b/w` - word left/right
-- `Ctrl+h/l` - select left/right
-- `H/L` - select word left/right
+- `h/l` - Move cursor one character left/right
+- `b/w` - Move cursor one word left/right
+- `Unbound/Unbound` - Move cursor to start/end of input line
+- `Ctrl+h/l` - Select one character left/right
+- `H/L` - Select one word left/right
+- `Unbound/Unbound` - Select to start/end of input lin
+- `Unbound/Unbound` - Fix previous/next mispelled word
 - `Ctrl+N` - Insert newline in input line (warning `Shift+Enter` doesn't work in terminals)
-- `u` - Undo
-- `Ctrl+R` - Redo
-- `a` - Select all
+- `u` - Undo last input change
+- `Ctrl+R` - Redo last undone input change
+- `a` - Select all text in input line
 - `y` - Copy selection in input line, otherwise copy selected message in the chat
-- `Y` - Cut selection
-- `X` - Delete word
+- `Y` - Cut selected text in input line
 - `p` - Smart paste - paste text or file as attachment
+- `X` - Delete word
+- `Unbound` - Delete word forwards
 
 ### Chat
 - `Enter` - Send message
-- `k/j` - Navigating messages
+- `k/j` - Navigate up/down in chat or popup window if its open and setting `assist_swap_bindings = True`
 - `r` - Reply to selected message
 - `e` - Edit selected message
 - `d` - Delete selected message
 - `P` - Toggle reply ping when replying
 - `B` - Scroll back to chat bottom
-- `g` - Go to replied message from selected message
+- `g` - Jump to replied message
 - `D` - Download selected attachment
 - `U` - Upload attachments
 - `o` - Open selected link in browser
 - `v` - View selected attachment (image, gif, video, audio) in media player
 - `S` - Reveal one spoiler in selected messages
 - `f` - Search messages in current server
-- `F` - Search gifs
-- `c` - View user profile (selected message)
-- `M` - Copy selected message URL to clipboard
+- `F` - Search GIFs
+- `c` - View user profile for selected message
 - `R` - Add reaction to selected message
 - `A` - Show reactions details for selected message
 - `n` - Show pinned messages in current channel
-- `Ctrl+Shift+V` - This is common terminal binding to paste text, better use: `paste` command
 
 ### Popup line
 - `<` - Previous uploaded/uploading attachment
 - `>` - Next uploaded/uploading attachment
 
 ### Popup window
-- `,/.` - navigate in popup window / member list
-- `q` - select in popup window / member list
+- `,/.` - Navigate up/down in popup window, or member list if no popup window / chat if popup window is open and setting `assist_swap_bindings = True`
+- `q` - Select item in popup window / member list
 - `V` - Preview selected file in upload assist or when searching gif or attachments ready to send
 
 ### Other
 - `:` - Open command palette
 - `X` - Cancel all downloads and uploads
 - `s` - Cycle user status (online/away/DnD/invisible)
-- `m` - Toggle member list
-- `t` - Toggle tabbed state for selected channel in tree
-- `NUM` - Switch to tab, `NUM` is 1-9.
-- `E` - Open external editor to type message in it
-- `Ctrl+K` - Open command palette and type `goto ` and show recent channels
-- `Alt+Left/Right` - Switch tabs incrementally (next/previous)
-- `Q` - Quit
+- `m` - Toggle member list visibility
+- `NUM` - Switch to tab by number (1-9), `NUM` is 1-9 in number row, not numeric keypad!
+- `E` - Open external editor to write message
+- `Q` - Quit application
+- `Enter` - Open selected post in forum
+- `Escape` - Close assist, exit command mode, cancel...

@@ -2234,26 +2234,6 @@ class Endcord:
                     self.update_status_line()
                     self.stop_assist()
 
-            # copy channel link
-            elif action == 30:
-                self.restore_input_text = (input_text, "standard")
-                if self.tree_metadata[tree_sel]:
-                    guild_id = self.find_parents_from_tree(tree_sel)[0]
-                    channel_id = self.tree_metadata[tree_sel]["id"]
-                    url = f"https://{self.discord.host}/channels/{guild_id}/{channel_id}"
-                    peripherals.copy_to_clipboard(url)
-
-            # copy message link
-            elif action == 31 and self.messages:
-                self.restore_input_text = (input_text, "standard")
-                if chat_sel < 0:
-                    continue
-                msg_index = self.lines_to_msg(chat_sel)
-                if msg_index is None:
-                    continue
-                if "pending" not in self.messages[msg_index]:
-                    self.copy_msg_url(msg_index)
-
             # toggle tree
             elif action == 32:
                 self.tui.set_tree_width(-1)

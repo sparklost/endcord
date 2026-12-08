@@ -3330,9 +3330,9 @@ class TUI():
 
             # keys that only return a value to app.py
             elif isinstance(key, int):
-                if forum and key in (1, 2, 3, 6, 8, 18, 30, 31, 36, 37, 43, 44, 45):
+                if forum and key in (1, 2, 3, 6, 8, 18, 36, 37, 43, 44, 45):
                     pass
-                elif self.tree_selected == -1 and key in (1, 2, 3, 8, 9, 10, 17, 18, 30, 31):
+                elif self.tree_selected == -1 and key in (1, 2, 3, 8, 9, 10, 17, 18):
                     pass
                 elif key < 500:
                     return self.return_input_code(key)

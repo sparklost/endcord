@@ -10,6 +10,7 @@ from configparser import ConfigParser
 
 from endcord import defaults, keybinding
 from endcord.config import save_config
+from endcord.settings_desc import KEYBINDINGS_DESCRIPTIONS
 
 uses_gtkcurses = hasattr(curses, "GTKCURSES")
 
@@ -30,6 +31,7 @@ TEXT_HINT = "Type or paste command, Enter or Esc when done"
 IGNORED_KEYS = ("RESIZE", "FOCUS_IN", "FOCUS_OUT", "ERR")   # PASTE is already ignored
 COLOR_SELECTED = (233, 255)
 COLOR_CURSOR = (255, 242)
+BINDING_WIDTH = 15
 
 
 def make_rows(path, sheet):
@@ -229,9 +231,11 @@ def main_tui(screen, config):
             if num == selected and mode == "bind":
                 binding_text = " ".join(chain) + " _"
             else:
-                binding_text = "None" if not binding else binding
+                binding_text = "None" if not binding else binding.strip('"')
             label = binding_text if sheet == "macro" else item["key"]   # swapped for macros
             value = command if sheet == "macro" else binding_text
+            if sheet != "macro":
+                value = f"{value.ljust(BINDING_WIDTH)} {KEYBINDINGS_DESCRIPTIONS.get(item["key"], "No Description")}"
             prefix = f" {"*" if item["new"] != item["default"] else " "} {label.ljust(label_w)} "
             if num == selected and mode:   # mark line being edited
                 prefix = ">" + prefix[1:]

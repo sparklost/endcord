@@ -146,7 +146,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     Quality of downloaded image thumb for chat inline media. Has no effect in endcord-lite. Possible options are: `lossless`, `high`, `'low`.
 - `rpc_external = True`  
     Whether to use external resources for Rich Presence (like custom pictures).
-- `rpc_passthrough = False`  
+- `rpc_passthrough = None`  
     Allow any RPC app to set Rich Presence even if its not registered with discord.  
     THis option can be set to string representing one-line json: a dictionary where string app_id is key and string custom app name is value.  
     Simply add app id (can be obtained from the log) and pair it with custom name to rename the app.  
