@@ -205,7 +205,7 @@ def main_tui(screen, config):
         visible_buttons = [btn for btn in BUTTONS if btn != "Add" or sheet == "macro"]
         selected_button = min(selected_button, len(visible_buttons) - 1)
         labels = [item["key"] or item["new"][0] or "" for item in rows]
-        label_w = len(max(labels, key=len))
+        label_w = len(max(labels, key=len)) + 2
 
         # check for collisions
         active_keys = []

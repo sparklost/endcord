@@ -16,7 +16,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 ### Main
 - `theme = None`  
     Custom theme path, or name of file in `Themes` directory.  
-    To allow theme secion from config to override settings from this file, set `theme_override = True`.
+    To allow theme section from config to override settings from this file, set `theme_override = True`.
 - `extensions = True`  
     Enable extensions.
 - `rpc = True`  
@@ -26,9 +26,11 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `vim_mode = False`  
     Enable vim-like mode.
 - `limit_chat_buffer = 100`  
-    Number of messages kept in chat buffer. Initial buffer is 50 messages and is expanded in scroll direction. Limit: 50-1000. Larger value will cause longer chat updates.  
+    Number of messages kept in chat buffer.  
+    Initial buffer is 25 messages and is expanded in scroll direction. Limit: 25-1000.
 - `limit_channel_cache = 10`  
-    How many previous channel chats are kept in cache. For each channel `download_msg` number of messages are kept.  Set to `0` to disable caching.  
+    How many previous channel chats are kept in cache. For each channel `download_msg` number of messages are kept.  
+    Set to `0` to disable caching.  
     Tabbed channels are counted as "pinned" cached channels.  
     Larger limit_channel_cache value will cause more RAM and CPU usage.
 - `download_msg = 25`  
@@ -38,7 +40,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     Use local time. If set to False, will show UTC time.
 - `send_typing = True`  
     Allow `[your_username] is typing...` to be sent.
-- `desktop_notifications = True`  
+- `desktop_notifications = 1`  
     Allow sending desktop notifications when user is pinged/mentioned.  
     Set to `2` to disable notification but keep sound, only `custom_notification_sound` will be used.
 - `idle_timeout = 10`  
@@ -49,14 +51,15 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `remove_previous_notification = True`  
     Remove previous desktop notification that's coming from same DM/Channel.
 - `ack_throttling = 5`  
-    Delay in seconds between each ack send. Minimum is 3s. The larger it is, the longer will `[N+ unreads]` stay in status line.
+    Delay in seconds between each ack (message read acknowledgment) send. Minimum is 3s.  
+    The larger it is, the longer will `[N+ unreads]` stay in status line.
 - `member_list = True`  
     Whether to download member activities. Disable for lower CPU, RAM and network usage.  
     If disabled, member list will be empty and there will be no presences in profile view screen.
 - `member_list_auto_open = False`  
     Automatically open member list on startup and on channel switch to different guild, if enough space.  
     Will disable persisting member list state between sessions.
-- `use_nick_when_avail = True`  
+- `use_nick_when_available = True`  
     Replace global_name with nick when it is available.
 - `remember_state = True`  
     Remember previous state across session. This include: last opened channel, tree layout, muted state, folder names, tabs, games blacklist.
@@ -69,7 +72,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `cache_typed = True`  
     Save unsent message when switching channel, and load it when re-opening that channel.
 - `show_pending_messages = True`  
-    Show pending messages in chat with `color_chat_pending` until they are sent. Disable to save some CPU usage when sending messages.
+    Show pending messages in chat with `color_chat_pending` until they are sent.  
+    Disable to save some CPU usage when sending messages.
 - `cursor_bar = True`  
     Whether to use terminals own bar-shaped cursor, instead of builtin block-shaped cursor in input line.
 - `cursor_on_time = 0.7`  
@@ -81,14 +85,14 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `theme_override = False`  
     Turning this ON will make all settings from theme section in the config override already loaded theme file.
 - `blocked_mode = 1`  
-    What to do with blocked/ignored messages:  
+    What to do with messages from blocked/ignored user:  
     0 - No blocking  
     1 - Mask blocked messages  
     2 - Hide blocked messages
 - `hide_spam = True`  
     Whether to hide or show spam DM request channels in DM list.
 - `keep_deleted = False`  
-    Whether to keep deleted messages in the chat, with different color, or remove them.
+    Whether to keep deleted messages in the chat under different color, or remove them.
 - `limit_cache_deleted = 30`  
     Limit number of cached deleted messages per channel.
 - `max_media_cache_age = 7`  
@@ -101,7 +105,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `wrap_around = False`  
     Wrap around selection in tree and extra window, i.e. go to first when moving selection past last item and opposite.
 - `mouse = True`  
-    Disable if there are issues with mouse controls.  
+    Enable mouse features.
 - `mouse_scroll_sensitivity = 3`  
     How many lines are scrolled at once when scrolling with mouse.
 - `mouse_scroll_selection = False`  
@@ -109,14 +113,15 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `draw_scrollbar = True`  
     Whether to draw scrollbar at the right side of the chat.
 - `screen_update_delay = 0.01`  
-    Delay in seconds before screen is updated. Limited to min 0.01.  
-    Too low value will cause visual "glitches". Increasing value will add latency between performed action and visual feedback.
+    Delay in seconds before screen is updated. Minimum is 0.01.  
+    Too low value may cause visual "glitches" in poor terminals.  
+    Increasing value will add latency between performed action and visual feedback.
 - `extra_line_delay = 5`  
     How long will temporary extra line pop-ups remain before they are auto-removed.
 - `gif_download_type = 1`  
     Type of the media when gif is downloaded from tenor (klippy and giphy cant be changed):  
-    0 - gif HD  
-    1 - gif UHD  
+    0 - GIF HD  
+    1 - GIF UHD  
     2 - mp4 Video  
 - `trim_embed_url_size = 40`  
     Length to which to trim embed url, appended with `...`. Set to `None` to disable. Minimum is 20.
@@ -139,25 +144,27 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     Font height/width ratio is automatically queried from terminal. But it may fail, in that case default `2.25` value is used.  
     If pictures appear wider or narrower change this to value = `char_w / char_h`, eg. `18 / 8 = 2.25`.
 - `inline_media = True`  
-    Draw inline images in chat. Requires media support (not endcord-lite). Inline images are not available on windows.
+    Draw inline images in chat. Requires media support (not endcord-lite).  
+    Inline images are not available on windows.
 - `inline_media_height = 14`  
     Height of DISPLAYED image in chat. In number of characters.
 - `inline_media_quality = "low"`  
-    Quality of downloaded image thumb for chat inline media. Has no effect in endcord-lite. Possible options are: `lossless`, `high`, `'low`.
+    Quality of downloaded image thumb for chat inline media. Has no effect in endcord-lite.  
+    Possible options are: `lossless`, `high`, `'low`.
 - `rpc_external = True`  
     Whether to use external resources for Rich Presence (like custom pictures).
 - `rpc_passthrough = None`  
     Allow any RPC app to set Rich Presence even if its not registered with discord.  
-    THis option can be set to string representing one-line json: a dictionary where string app_id is key and string custom app name is value.  
-    Simply add app id (can be obtained from the log) and pair it with custom name to rename the app.  
+    This option can be set to string representing one-line json: a dictionary where key string is app ID and value string is custom app name.  
+    App ID can be obtained from the log.
 - `emoji_as_text = False`  
-    Will convert emoji characters to their names. Enable if emoji are not supported by terminal.
+    Convert emoji characters to their names. Enable if emoji are not supported by terminal.
 - `message_spacing = True`  
-    Will add one line space between messages not belonging to same user.
+    Add one line space between messages not belonging to same user.
 - `message_grouping = True`  
-    Will replace `format_message` with `format_message_grouped` (same with color format) if consecutive messages are belonging to the same user in short period of time.
+    Replace `format_message` with `format_message_grouped` (same with color format) if consecutive messages are belonging to the same user in short period of time.
 - `native_media_player = False`  
-    Use system native media player instead in-terminal ASCII art.
+    Use system native media player instead of in-terminal ASCII art.
 - `native_file_dialog = "Auto"`  
     Use system native file dialog when uploading files.  
     Available options: `True` - use system native file picker, `False` - use internal file picker, `"Auto"` - use yazi if available, fallback to system native.
@@ -170,7 +177,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `remember_collapsed_channels = True`  
     Whether to persist collapsed state for forums and channels with threads.
 - `dm_activity_in_tree = True`  
-    Whether to show DM rich presence activity icon instead of status dot (`tree_dm_status` in theme) in tree. Uses characters from `activity_icons` in thme.
+    Whether to show DM rich presence activity icon instead of status dot (`tree_dm_status` in theme) in tree.  
+    Uses characters from `activity_icons` in thme.
 - `assist = True`  
     Assist when typing @username, @role, #channel, :emoji:, ;sticker;
 - `assist_stop_space = True`  
@@ -186,7 +194,8 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `assist_score_cutoff = 15`  
     Cutoff for assist match score. Lower value will result in more results.
 - `fallback_keybinding_parser = False`  
-    Use fallback keybinding resolver. Some keybindings may not work, but should be more stable on exotic terminals. On windows, this is forced ON.
+    Use fallback keybinding resolver.  
+    Some keybindings may not work, but should be more stable on exotic terminals. On windows, this is forced ON.
 - `limit_command_history = 50`  
     Maximum number of commands stored in history. File is `command_history.json` in config dir.
 - `game_detection_download_delay = 7`  
@@ -196,10 +205,10 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `calls = True`  
     If disabled, wont be able to receive nor start calls and calls wont ring.
 - `call_silence_threshold = -30`  
-    This is silence detection threshold for sound transmitted in voice calls. Value is in dB.  
-    This can be conveniently tuned by using `endcord --vumeter` launch flag.  
-    If system mic volume is too low, actual sound may be detected as silence, so decrease this value until voice can be heard properly.  
-    Increase it if endcord is constantly sending noise when its silence. Or decrease mic volume and increase input volume in endcord.  
+    Silence detection threshold for sound transmitted in voice calls. Value is in dB.  
+    This can be conveniently tuned by using `endcord --vumeter` flag or `vumeter` command.  
+    If system mic volume is too low, actual sound may be detected as silence, decrease this value until voice can be heard properly.  
+    Increase it if endcord is constantly sending noise when its silence.  
     Set to `0` to disable silence detection (sound will be constantly sent and will use more bandwidth).  
 - `call_opus_mode = "voip"`  
     This setting changes quality of the sent audio, higher quality means more network usage and higher sound delay. Options: `lowdelay`, `voip`, `audio`.  
@@ -208,9 +217,11 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     This option only has effect on mixing received audio from multiple users speaking at the same time.  
     If True, call will use faster mixer that uses less CPU but might result in lower audio quality.  
 - `call_noise_suppression = True`  
-    Run noise suppression on audio recorded from microphone. Audio will be downmixed to mono. To use this, either install rnnoise on the system, or build endcord with `--bundle-rnnoise` build.py script argument.
+    Run noise suppression on audio recorded from microphone. Audio will be downmixed to mono.  
+    To use this, either install rnnoise on the system, or build endcord with `--bundle-rnnoise` build.py script argument.
 - `call_x264_bitrate = 1600`  
-    Bitrate (Kbps) of libx264-encoded transmitted video in a voice call. On poor network, ping will slowly grow, then decrease this value.
+    Bitrate (Kbps) of libx264-encoded transmitted video in a voice call.  
+    On poor network, ping will slowly grow, then decrease this value.
 - `call_x264_preset = "veryfast"`  
     Faster preset will decrease CPU usage and compression efficiency, which will increase uploaded packet size.  
     Set to `ultrafast` only on very low-end CPU or when it is under high load. Slower presets will cause stream issues!  
@@ -219,18 +230,22 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     Path to custom downloads directory. Set to `None` to use system default.
 - `notifications_pfp = True`  
     Whether to include profile pictures in notifications.  
-    If enabled will slightly delay notification if picture is being downloaded. Pictures are cached in system default cache dir.  
+    If enabled will slightly delay notification if picture is being downloaded. Pictures are cached.  
     Set to number to change maximum picture resolution, eg. `notifications_pfp = 128` will always download image with resolution 128x128 or worse.
 - `linux_notification_sound = "message"`  
-    Sound played when notification is displayed. Linux only. Set to `None` to disable. Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension.
+    Sound played when notification is displayed. Linux only. Set to `None` to disable.  
+    Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension.
 - `custom_notification_sound = None`  
     Path to audio file played when notification is sent. Set to `None` to disable.
 - `linux_ringtone_incoming = "phone-incoming-call"`  
-    Sound played when there is incoming call. Linux only. Set to `None` to disable. Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension. Set this and custom_ringtone_incoming to `None` to disable sound entirely.
+    Sound played when there is incoming call. Linux only. Set to `None` to disable.  
+    Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension.  
+    Set this and custom_ringtone_incoming to `None` to disable sound entirely.
 - `custom_ringtone_incoming = None`  
     Path to audio file played when there is incoming call. Set to `None` to disable. The file will be played in loop.
 - `linux_ringtone_outgoing = "phone-outgoing-call"`  
-    Sound played when there is outgoing call. Linux only. Set to `None` to disable. Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension.
+    Sound played when there is outgoing call. Linux only. Set to `None` to disable.  
+    Sound names can be found in `/usr/share/sounds/freedesktop/stereo`, without extension.
 - `custom_ringtone_outgoing = None`  
     Path to audio file played when there is outgoing call. Set to `None` to disable. The file will be played in loop.
 - `custom_sound_join_call = None`  
@@ -238,13 +253,17 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `custom_sound_leave_call = None`  
     Path to audio file played when user leaves current voice call.
 - `custom_media_player = None`  
-    Custom script, command, or path to executable that will be used to play media. Dont forget to make it executable. Can also run `bash path/to/file.sh`.  
+    Custom script, command, or path to executable that will be used to play media. Dont forget to make it executable.  
     Prebuilt script already exists [here](https://github.com/sparklost/endcord/blob/main/tools/endcord-custom-media.sh), configuration instructions are in the script.  
-    File path will be passed as first argument. Do not use custom arguments, instead write bash wrapper script that will pass file to specific command. If paired with `custom_media_hint`, the script can be made to decide between multiple media player based on media type.
+    File path will be passed as first argument. Do not use command arguments, write wrapper script that will pass file to it.  
+    If paired with `custom_media_hint`, the script can be made to decide between multiple media players based on media type.
 - `custom_media_blacklist = None`  
-    List of media types to be ignored for custom media player and will be played in endcord builtin or with native media player. Available options: `"img"`, `"gif"`, `"video"`, `"audio"`, `"URL"`, `"YT"`. Example to allow only images and gifs: `["img", "gif"]`.
+    List of media types to be ignored for custom media player that will be handled by endcord instead.  
+    Available options: `"img"`, `"gif"`, `"video"`, `"audio"`, `"URL"`, `"YT"`.  
+    Example to skip only images and gifs: `["img", "gif"]`.
 - `custom_media_terminal = False`  
-    If custom media player is supposed to be opened in terminal, set this to `True`, so endcord drawing will be "paused" while media is playing.
+    If custom media player is supposed to be opened in terminal, set this to `True`.  
+   This will "pause" endcord drawing while media is playing.
 - `custom_media_hint = False`  
     Whether to pass media type (same as in `custom_media_blacklist`) to the `custom_media_player` command as a second argument, after file path. This is useful for custom scripts.
 - `yt_dlp_path = "yt-dlp"`  
@@ -256,8 +275,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `yt_in_mpv = False`  
     Whether to open youtube links in mpv or in browser.  
 - `check_for_updates = 1`  
-    Whether to check for endcord and all extensions updates.
-    0 - Do not check  
+    Check for endcord and all extensions updates. Set to `None` or 0 to disable.
     1 - Show popup if there are updates  
     2 - Show popup and send desktop notification  
     3 - Only check endcord, and don't send desktop notification  
@@ -265,7 +283,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `check_update_interval = 1`  
     How often to check for endcord and extensions updates, in days.
 - `automatic_extension_update = 1`  
-    Automatically update extensions to latest version supporting current endcord version. Will run only after check for updates, meaning it will be affected by `check_for_updates` and `check_update_interval` options.  
+    Automatically update extensions to latest version supporting current endcord version. Will run only after check for updates.
     0 - Do not update automatically  
     1 - Only update official extensions  
     2 - Update ALL installed extensions (warning: this will download and execute unverified code!)  
@@ -277,27 +295,27 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
     - `"android"` - Default but modified to look like android device. Other users will see this client as mobile phone device.
 - `custom_user_agent = None`  
     Custom [user agent string](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent) for `client_properties`.  
-    Default user agent is Firefox for `"anonymous"` and discord desktop client for `default` client properties.  
+    Default user agent is Firefox for `anonymous` and discord desktop client for `default` client properties.  
     User agent should not be changed unless the [default ones](https://github.com/sparklost/endcord/blob/main/endcord/client_properties.py) are very outdated.  
     Setting wrong user agent can make you more suspicious to discord spam filter! Make sure user agent string matches your OS.
 - `send_x_super_properties = True`  
-    Enable sending X-Super-Properties header containing system information. May reduce risk suspicion of client.  
+    Enable sending X-Super-Properties header containing system information. May reduce suspicion risk.  
     Disabling this may solve message sending issues ("returned error code 400" in log).  
 - `proxy = None`  
-    Proxy URL to use, it must be this format: `protocol://host:port`, example: `socks5://localhost:1080`. Or `protocol://user:password@host:port`.  
+    Proxy URL, it must be this format: `protocol://host:port` or `protocol://user:password@host:port`.  
     Supported proxy protocols: `http`, `https`, `socks5`.  
     WARNING: Using proxy (especially TOR) might make you more suspicious to discord.  
     Voice and video calls will only work with socks5 proxy and it must support UDP ASSOCIATE.  
 - `custom_host = None`  
-    Custom host to connect to, like `old.server.spacebar.chat`. Set to `None` to use default host (`discord.com`).  
+    Custom host to connect to, like `spacebar.chat`. Set to `None` to use default host (`discord.com`).  
     Profile manager and `--host` command argument can also set the host.  
     Priority order (first overrides following): argument, profile, config.
 - `capabilities = None`  
-    DO NOT CHANGE, unless you know what you're doing. This might cause some features to not work or client to get unstable.  
+    DO NOT CHANGE, unless you know what you're doing. This might cause instability.  
     If bot token is used, then this will be used as `intents` parameter instead. See [discord bot documentation](https://discord.com/developers/docs/events/gateway#gateway-intents).  
     Default capabilities: `30717`, default intents: `50364033`.  
 - `easter_eggs = True`  
-    In case some easter egg is annoying.
+    Enable easter eggs.
 - `do_not_turn_off = True`  
     ALWAYS LEAVE ON! NEVER TURN OFF!  
 - `debug = False`  

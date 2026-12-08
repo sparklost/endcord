@@ -6,10 +6,12 @@ import curses
 import logging
 import os
 import sys
+import textwrap
 from ast import literal_eval
 
 from endcord import keybinding
 from endcord.config import update_config
+from endcord.settings_desc import SETTINGS_DESCRIPTIONS
 
 if sys.platform == "win32":
     BACKSPACE = 8
@@ -130,7 +132,9 @@ def main_tui(screen, config_data, defaults, title):
     border_corners = config_data["border_corners"]
     x0 = int(bordered)
     names = list(defaults)
-    key_w = len(max(names, key=len))
+    key_w = len(max(names, key=len)) + 2
+    desc_lines = [SETTINGS_DESCRIPTIONS[key].count("\n") + 1 for key in names if key in SETTINGS_DESCRIPTIONS]
+    desc_h = max(desc_lines) + 1 if desc_lines else 0   # +1 for separator
     selected = 0
     cursor = 0
     top = 0
@@ -143,7 +147,8 @@ def main_tui(screen, config_data, defaults, title):
         row_w = (w - 2 * x0) - 1
         list_y = x0 + 2
         button_y = h - 1 - x0
-        list_h = max(button_y - list_y - 1, 1)
+        desc_y = button_y - 1 - desc_h
+        list_h = max(desc_y - list_y, 1)
         top = min(top, selected)
         if selected >= top + list_h:
             top = selected - list_h + 1
@@ -184,6 +189,13 @@ def main_tui(screen, config_data, defaults, title):
             thumb_pos = top * (list_h - thumb_size) // (len(names) - list_h)
             for row in range(thumb_pos, thumb_pos + thumb_size):
                 screen.addstr(list_y + row, x0 + row_w, "┃", curses.color_pair(1))
+
+        # draw description
+        description = SETTINGS_DESCRIPTIONS.get(name, "No Description.")
+        screen.hline(desc_y, x0, curses.ACS_HLINE, row_w + 1, curses.color_pair(1))
+        lines = [part for line in description.split("\n") for part in textwrap.wrap(line, row_w - 1)]
+        for num, line in enumerate(lines[:desc_h - 1]):
+            screen.addstr(desc_y + 1 + num, x0, f" {line}", curses.color_pair(1))
 
         # draw buttons
         buttons = [f"[{name.center(8)}]" for name in BUTTONS]

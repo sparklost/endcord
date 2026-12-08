@@ -13,7 +13,7 @@ settings = {
     "download_msg": 25,
     "convert_timezone": True,
     "send_typing": True,
-    "desktop_notifications": True,
+    "desktop_notifications": 1,
     "idle_timeout": 10,
     "notification_when_focused": False,
     "remove_previous_notification": True,
