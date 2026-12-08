@@ -435,7 +435,7 @@ Also see [keybindings configuration](keybindings.md#configuring-keybindings).
 - `media_slow_load_delay = 0`  
     Delay between drawing each line of inline media. Adds "retro image loading" effect. Recommended value: 0.01-0.1.  
     Note that endcord will be graphically unresponsive until all images are rendered.
-- `media_ascii_palette = "  ..',;:c*loexk#O0XNW"`  
+- `media_ascii_palette = "  ..',:;c*loexk#O0XNW"`  
     Characters used to draw in terminal. From darkest to brightest. Same character can be repeated. Number of characters is not fixed.
 - `media_saturation = 1.2`  
     Saturation correction applied to image in order to make colors more visible. Adjust if changing `ascii_palette` or media_color_bg.
@@ -516,6 +516,7 @@ Every next list has additional `start` and `end`- indexes on a line where color 
     Text can be changed with `vim_mode_strings` theme option.
 - `color_tree_default = [255, -1]`  
     Base color for tree components. No attribute.
+- `color_tree_lines = [245, -1]`  
 - `color_tree_category = [153, -1]`
 - `color_tree_server = [153, -1]`
 - `color_tree_selected = [233, 255]`  

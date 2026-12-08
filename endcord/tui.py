@@ -239,7 +239,7 @@ class TUI():
         self.color_pairs = {}
         self.protected_pairs = {}
         self.attrib_map = {}
-        self.protected_colors = 26   # first N colors that must not be reused
+        self.protected_colors = 27   # first N colors that must not be reused
         self.init_pair((255, -1))   # white on default
         self.init_pair((233, 255))   # black on white
         self.init_pair(config["color_tree_default"])   # 3
@@ -265,7 +265,9 @@ class TUI():
         self.init_pair(config["color_subtitle_line"])
         self.init_pair(config["color_tree_category"])   # 24
         self.init_pair(config["color_tree_server"])
-        self.init_pair(config["color_scrollbar"])
+        self.init_pair(config["color_tree_lines"])
+        self.init_pair(config["color_scrollbar"])   # 27
+
         curses.init_pair(255, config["color_default"][0], config["color_default"][1])   # temporary
         if many_colors:
             self.init_pair((config["color_green"][0], config["color_tree_selected"][1]), force_id=5000)
@@ -1643,7 +1645,7 @@ class TUI():
                         loop_range = thumb_size + 1 if is_half_step else thumb_size
                         for rel_y in range(loop_range):
                             char = ("╽" if rel_y == 0 else "╿" if rel_y == loop_range - 1 else "┃") if is_half_step else "┃"
-                            self.screen.addch(y + start_row + rel_y, abs_x, char, curses.color_pair(26))
+                            self.screen.addch(y + start_row + rel_y, abs_x, char, curses.color_pair(27))
                     else:
                         for rel_y in range(thumb_size):
                             self.screen.addch(y + rel_y + thumb_pos, abs_x, self.scrollbar_char, curses.color_pair(self.default_color))
@@ -1681,7 +1683,7 @@ class TUI():
                                 if replied_line:
                                     draw_marker(replied_line, 18)
                         except Exception:
-                            return
+                            pass
 
                 # draw corners
                 if self.win_subtitle_line:
@@ -1736,7 +1738,7 @@ class TUI():
                         loop_range = thumb_size + 1 if is_half_step else thumb_size
                         for rel_y in range(loop_range):
                             char = ("╽" if rel_y == 0 else "╿" if rel_y == loop_range - 1 else "┃") if is_half_step else "┃"
-                            self.screen.addch(y + start_row + rel_y, abs_x, char, curses.color_pair(26))
+                            self.screen.addch(y + start_row + rel_y, abs_x, char, curses.color_pair(27))
                     else:
                         for rel_y in range(thumb_size):
                             self.screen.addch(y + rel_y + thumb_pos, abs_x, self.scrollbar_char, curses.color_pair(self.default_color))
@@ -1814,7 +1816,7 @@ class TUI():
                         break
                     second_digit = (code % 100) // 10
                     color = curses.color_pair(3)
-                    color_line = curses.color_pair(3)
+                    color_line = curses.color_pair(26)
                     selected = False
                     if second_digit == 1:   # muted
                         color = curses.color_pair(5) | self.attrib_map[5]
