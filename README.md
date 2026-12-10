@@ -7,9 +7,9 @@
 <a href="https://github.com/sparklost/endcord?tab=readme-ov-file#installing">Installing</a> |
 <a href="https://github.com/sparklost/endcord?tab=readme-ov-file#building">Building</a> |
 <a href="https://github.com/sparklost/endcord/blob/main/docs/extensions.md">Extensions</a> |
-<a href="https://github.com/sparklost/endcord/blob/main/.github/CONTRIBUTING.md">Contributing</a> |
 <a href="https://github.com/sparklost/endcord/blob/main/docs/faq.md">FAQ</a> |
 <a href="https://discord.gg/judQSxw5K2">Discord</a>
+<a href="https://github.com/sparklost/endcord?tab=readme-ov-file#support">Support</a> |
 <img src="./.github/screenshots/01.png" alt="Screenshot 1" width="864">
 </div>
 
@@ -18,8 +18,7 @@ Built with Python and ncurses, Endcord delivers a lightweight yet powerful exper
 Beyond its built-in features, Endcord provides a powerful extension API, allowing users to extend its functionality and even create real Discord bots.
 [More screenshots](https://github.com/sparklost/endcord/blob/main/.github/screenshots.md).  
 Official endcord will always stay **purely human project**.  
-Endcord is source-available licensed, and thus not open source, more details [here](docs/faq.md#source-available-license). You are not allowed to create public fork that modifies the code.  
-Any third party endcord forks may add features that can lead to account ban, cause instability, contain outdated or even malicious code, so it is strongly recommended to avoid them.
+Endcord is source-available licensed, and thus not open source, more details [here](docs/faq.md#source-available-license).
 
 
 ## Features
@@ -223,5 +222,9 @@ Go to [TODO](todo.txt).
 ### Features that will not be added
 Following features have significant risk of triggering discords spam filter, and may cause account to be limited or even banned:  
 Sending friend request, opening new DM, creating new thread, editing profile, anything payment related.  
-
 Therefore, they will NOT be implemented in endcord.  
+
+
+## Support
+Endcord is developed by a single person in their spare time, primarily as a passion project.  
+If you would like to show your appreciation or help support its continued development, you can do so here: [Support Endcord](https://ko-fi.com/sparklost).

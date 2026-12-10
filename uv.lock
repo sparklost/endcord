@@ -300,7 +300,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 build = [
     { name = "cython", specifier = ">=3.3.2" },
-    { name = "nuitka", extras = ["onefile"], specifier = ">=4.4.1" },
+    { name = "nuitka", extras = ["onefile"], specifier = ">=4.4.2" },
     { name = "pyinstaller", specifier = ">=6.22.3" },
 ]
 media = [
@@ -335,9 +335,9 @@ wheels = [
 
 [[package]]
 name = "nuitka"
-version = "4.4.1"
+version = "4.4.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/38/52/f88a5b22183c26483ea6853971531e2576794a889aa6283faf4c75f89b33/nuitka-4.4.1.tar.gz", hash = "sha256:217fe3dcf4c9a7a946286c48a3e539517674298af8d42975b47576b3adedbf17", size = 4948510, upload-time = "2026-12-01T12:32:11.847Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/61/1a/7c010283ba2ccfd37bcb2f5bd7b8efb1154af26e76bbf7d54458dccaaafd/nuitka-4.4.2.tar.gz", hash = "sha256:7abbdc0c97acafaa6ae6aa5c3342edb362b72247565c1c965c347a42cc222361", size = 5070679, upload-time = "2026-12-08T11:46:35.636Z" }
 
 [[package]]
 name = "numpy"

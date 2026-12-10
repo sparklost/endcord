@@ -23,7 +23,7 @@ dependencies = [
 [dependency-groups]
 build = [
     "cython>=3.3.2",
-    "nuitka[onefile]>=4.4.1",
+    "nuitka[onefile]>=4.4.2",
     "pyinstaller>=6.22.3",
 ]
 media = [

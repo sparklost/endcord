@@ -295,7 +295,7 @@ class Endcord:
             self.fun = 2 if (10, 25) <= today <= (11, 8) else self.fun
             self.fun = 3 if today >= (12, 25) or today <= (1, 8) else self.fun
             self.fun = 4 if today == (4, 1) else self.fun
-        if self.gateway.bot:
+        if self.gateway.bot or self.discord.host != "discord.com":
             global MSG_MIN
             MSG_MIN = 0
         utils.load_emoji()

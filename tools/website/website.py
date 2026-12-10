@@ -56,7 +56,8 @@ Copy and run the installer for Linux / MacOS: [endcord-installer.sh](copy:instal
 
 ### Support the Project
 
-If you enjoy Endcord and want to support its purely human development, you can [Donate Here]({DONATE_URL}).
+Endcord is developed by a single person in their spare time, primarily as a passion project.
+If you would like to show your appreciation or help support its continued development, you can do so here: [Support Endcord]({DONATE_URL}).
 
 ---
 
