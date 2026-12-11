@@ -3715,6 +3715,8 @@ def generate_command_assist(commands, bindings, cmd_bindings, colors, max_w):
         if not key:
             key = bindings.get(name)
             key = ("C-c" if key[0] is None and key[1] == 34 else key[0]) if key and len(key) > 1 else None
+            if isinstance(key, tuple):
+                key = "; ".join(key)
         if key:
             end = start + len(key) + 2
             line = (f"{name} - ({key}) - {desc}", line[1])   # noqa

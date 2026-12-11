@@ -3307,21 +3307,6 @@ class TUI():
                 self.misspelled = []
                 return self.return_input_code(13)
 
-            elif key == 24 and self.chat_selected != -1 and not forum:   # profile_info
-                self.extra_index = 0
-                self.extra_selected = -1
-                return self.return_input_code(24)
-
-            elif key == 25 and self.tree_selected > 0:   # channel_info
-                self.extra_index = 0
-                self.extra_selected = -1
-                return self.return_input_code(25)
-
-            elif key == 29 and not forum:   # search
-                self.extra_index = 0
-                self.extra_selected = -1
-                return self.return_input_code(29)
-
             elif self.vim_mode and key == 525:   # insert_mode for vim mode
                 self.insert_mode = True
                 if self.bar_cursor:
@@ -3330,9 +3315,9 @@ class TUI():
 
             # keys that only return a value to app.py
             elif isinstance(key, int):
-                if forum and key in (1, 2, 3, 6, 8, 18, 36, 37, 43, 44, 45):
+                if forum and key in (1, 2, 3, 6, 8, 18, 24, 29, 36, 37, 43, 44, 45):
                     pass
-                elif self.tree_selected == -1 and key in (1, 2, 3, 8, 9, 10, 17, 18):
+                elif self.tree_selected == -1 and key in (1, 2, 3, 8, 9, 10, 17, 18, 25):
                     pass
                 elif key < 500:
                     return self.return_input_code(key)

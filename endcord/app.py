@@ -1679,6 +1679,9 @@ class Endcord:
             "message_id": None,
             "reactions": [],
         }
+        if self.command:
+            self.command = False
+            self.stop_assist(close=False)
         self.going_to_ch = None
         self.ignore_typing = False
         self.tui.typing = time.monotonic() - 5
@@ -1717,7 +1720,6 @@ class Endcord:
 
     def wait_input(self, forced_binding=None):
         """Thread that handles: getting input, formatting, sending, replying, editing, deleting message and switching channel"""
-        logger.debug("Input handler loop started")
         ephemeral = False
 
         while self.tui.run:
@@ -1863,6 +1865,7 @@ class Endcord:
                     continue
                 message = self.messages[msg_index]
                 if message["user_id"] == self.my_id and "deleted" not in message and "pending" not in message:
+                    self.tui.set_vim_insert(True)
                     self.reset_states(replying=bool(self.replying["id"]))
                     self.editing = message["id"]
                     self.add_to_store(self.active_channel["channel_id"], input_text)
@@ -2125,10 +2128,12 @@ class Endcord:
                 msg_index = self.lines_to_msg(chat_sel)
                 if msg_index is None:
                     continue
+                self.reset_states(replying=False, reacting=False, editing=False)
                 self.view_profile(self.messages[msg_index]["user_id"])
 
             # view channel info
             elif action == 25:
+                self.reset_states(replying=False, reacting=False, editing=False)
                 self.restore_input_text = (input_text, "standard extra")
                 self.view_selected_channel(tree_sel=tree_sel)
 
@@ -2212,19 +2217,21 @@ class Endcord:
             # search
             elif action == 29:
                 if not self.search:
+                    self.tui.set_vim_insert(True)
                     self.reset_states(editing=False)
                     self.add_to_store(self.active_channel["channel_id"], input_text)
                     self.restore_input_text = (None, "search")
                     self.search = True
                     self.tui.disable_wrap_around(True)
                     self.ignore_typing = True
+                    self.stop_assist(close=False)
                     max_w = self.tui.get_dimensions()[2][1]
                     extra_title, extra_body = formatter.generate_extra_window_text("Search:", SEARCH_HELP_TEXT, max_w)
                     extra_format = [[(self.colors[9], None, 0, s.find(":"))] for s in SEARCH_HELP_TEXT.split("\n")]
-                    self.stop_assist(close=False)
                     self.tui.draw_extra_window(extra_title, extra_body, extra_format)
                     self.extra_window_open = True
                 else:
+                    self.tui.set_vim_insert(False)
                     self.close_extra_window()
                     self.reset_states(editing=False)
                     self.search = False
@@ -2272,6 +2279,7 @@ class Endcord:
                     continue
                 message = self.messages[msg_index]
                 if "deleted" not in message and "pending" not in message:
+                    self.tui.set_vim_insert(True)
                     self.restore_input_text = (None, "react")
                     self.ignore_typing = True
                     self.reacting = {
@@ -2297,6 +2305,7 @@ class Endcord:
             # command
             elif action == 38:
                 if not self.command:
+                    self.tui.set_vim_insert(True)
                     self.update_extra_line(force=True)
                     self.reset_states(editing=False)
                     self.add_to_store(self.active_channel["channel_id"], input_text)
@@ -2311,19 +2320,14 @@ class Endcord:
                     self.tui.instant_assist = True
                     self.extra_window_open = True
                     self.extra_bkp = (self.tui.extra_window_title, self.tui.extra_window_body, self.tui.extra_window_format)
-                    if self.vim_mode:
-                        self.tui.set_vim_insert(True)
-                        self.update_status_line()
                 else:
+                    self.tui.set_vim_insert(False)
                     self.tui.instant_assist = False
                     self.close_extra_window()
                     self.reset_states(editing=False)
                     self.command = False
                     self.update_status_line()
                     self.stop_assist()
-                    if self.vim_mode:
-                        self.tui.set_vim_insert(False)
-                        self.update_status_line()
 
             # toggle tab
             elif action == 41:
@@ -2353,12 +2357,14 @@ class Endcord:
             # search gif
             elif action == 44:
                 if self.search_gif:
+                    self.tui.set_vim_insert(True)
                     self.close_extra_window()
                     self.reset_states(editing=False)
                     self.search_gif = False
                     self.update_status_line()
-                    self.stop_assist()
+                    self.stop_assist(close=False)
                 else:
+                    self.tui.set_vim_insert(False)
                     self.reset_states(editing=False)
                     self.add_to_store(self.active_channel["channel_id"], input_text)
                     self.restore_input_text = (None, "search")
@@ -2774,9 +2780,7 @@ class Endcord:
                         self.restore_input_text = (None, None)
                     elif self.command:
                         self.restore_input_text = (input_text, "command")
-                        if self.vim_mode:
-                            self.tui.set_vim_insert(False)
-                            self.update_status_line()
+                        self.tui.set_vim_insert(False)
                     elif self.assist_type == 6:   # app command
                         self.reset_states()
                         self.tui.set_input_index(0)
