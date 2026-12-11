@@ -6979,6 +6979,8 @@ class Endcord:
                 if self.config["custom_media_terminal"]:
                     self.update_extra_line()
                     self.tui.pause_curses()
+                else:
+                    self.update_extra_line("Media will be opened in custom player")
                 exec_path = self.config["custom_media_player"]
                 if exec_path.startswith("bash"):
                     cmd = ["bash", os.path.expanduser(exec_path[5:]), path]

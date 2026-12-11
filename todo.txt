@@ -11,6 +11,7 @@ Add system sound recording option to voice call
 Add stream calls (mix mic and system with toggles)
 Draw extra line and extra window at the same time
 Open call list at start of the call
+Add dangerous features to non-discord hosts
 
 CORE HARD:
 Add option to select individual message
